@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up PepFold · one-time download</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<script src="vendor/3Dmol-min.js"></script>
+<style>
+  /* same design tokens as the server pages (style.css) */
+  :root { --bg: #f4f7f6; --surface: #fff; --line: #e1eae7; --text: #10201d; --muted: #566862; --primary: #0f766e; --primary-soft: #cdf3ea;
+    --gap: clamp(12px, 1.4vw, 20px); --pad: clamp(16px, 1.6vw, 24px); --radius: 16px; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--text); background: var(--bg); font-size: 14px; display: flex; flex-direction: column; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3, .brand, .btn { font-family: Sora, Inter, sans-serif; font-weight: 400; }
+  /* top bar: identical height/spacing to the server's */
+  .topbar { height: 64px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 22px; }
+  .brand:hover { text-decoration: none; }
+  .brand b { font-weight: 500; }
+  .logo { width: 32px; height: 32px; }
+  .spacer { flex: 1; }
+  .crumb { color: var(--muted); font-size: 14px; }
+  .topbar .btn { text-decoration: none; }
+  /* page: two columns that fill the window height */
+  main { flex: 1; min-height: 0; width: 100%; max-width: 1680px; margin: 0 auto; padding: var(--gap) clamp(12px, 1.8vw, 28px);
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 440px); gap: var(--gap); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  /* left: 3D stage */
+  .stage { position: relative; overflow: hidden; min-height: 460px; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .stage-head { display: flex; align-items: center; gap: 16px; padding: var(--pad) var(--pad) 0; }
+  .stage-head h1 { font-size: clamp(20px, 1.7vw, 26px); margin: 0; }
+  .stage-head .sub { color: var(--muted); font-size: 13.5px; margin: 4px 0 0; }
+  .stage-body { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 340px); gap: var(--gap); padding: var(--gap) var(--pad) var(--pad); }
+  .pane { position: relative; min-height: 360px; border-radius: 12px; overflow: hidden; border: 1px solid #e7f0ed; background: radial-gradient(circle at 50% 45%, #fff 0%, #e8f6f2 100%); }
+  .pane .v { position: absolute; inset: 0; }
+  .ov { position: absolute; pointer-events: none; }
+  #pct { left: 18px; top: 14px; font: 400 clamp(36px, 3.4vw, 56px)/1 Sora, Inter, sans-serif; color: var(--primary); }
+  #foldState { left: 20px; top: calc(14px + clamp(40px, 3.6vw, 60px)); font-size: 13px; color: var(--muted); }
+  .hint { right: 12px; top: 12px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.92); border: 1px solid var(--line); padding: 4px 10px; border-radius: 99px; }
+  .legend-ss { left: 16px; bottom: 14px; display: flex; gap: 12px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.92); border: 1px solid var(--line); padding: 5px 10px; border-radius: 99px; }
+  .legend-ss i, .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  /* chemistry close-up */
+  .chem-pane { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .chem-pane .ph { padding: 12px 14px 0; font-size: 13px; min-height: 40px; }
+  .chem-pane .ph b { font: 500 15px Sora, Inter, sans-serif; }
+  .chem-pane .ph .k { color: var(--muted); }
+  .chem-v { position: relative; min-height: 0; }
+  .chem-v > div { position: absolute; inset: 0; }
+  #chemEmpty { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 24px;
+    color: var(--muted); font-size: 13px; line-height: 1.5; }
+  #chemEmpty .big { font-size: 28px; }
+  #chemInfo { margin: 0 12px 12px; font-size: 12.5px; line-height: 1.5; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; color: var(--muted); }
+  /* right: setup panel (same height as the stage) */
+  .side { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  .sec { padding: var(--pad); flex: none; }
+  .sec + .sec { border-top: 1px solid var(--line); }
+  .sec h2 { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
+  .kpi { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .kpi .big { font: 400 26px Sora, Inter, sans-serif; }
+  .kpi .muted { color: var(--muted); font-size: 12.5px; text-align: right; }
+  .bar { height: 8px; background: #e2efeb; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0053d6, #65cbf3, #ffdb13); transition: width .25s; }
+  .stats { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .actions { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 14px; }
+  .btn { border: 0; border-radius: 20px; padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; text-align: center; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.primary:hover { box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .btn.primary:disabled { background: #e3e3e3; color: #9aa0a6; cursor: default; box-shadow: none; }
+  .btn.text { background: transparent; color: var(--primary); }
+  .btn.text:hover { background: #e8f6f2; }
+  .btn.outline { background: transparent; color: var(--primary); border: 1px solid #c7d4d0; }
+  .files { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; font-size: 13px; }
+  .files li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 82px; gap: 10px; align-items: center; padding: 7px 0; }
+  .files li + li { border-top: 1px solid #edf3f1; }
+  .files .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .files .sz { display: block; color: var(--muted); font-size: 12px; }
+  .mini { height: 6px; background: #e2efeb; border-radius: 99px; overflow: hidden; }
+  .mini > i { display: block; height: 100%; width: 0; background: var(--primary); }
+  .tag { font-size: 11px; padding: 2px 6px; border-radius: 99px; background: #e8f6f2; color: var(--primary); text-align: center; white-space: nowrap; }
+  .tag.ok { background: #e6f4ea; color: #137333; }
+  .err { color: #b3261e; font-size: 13px; margin-top: 10px; }
+  .skip-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 8px 2px 0; }
+  .pending-note { display: none; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #e4f7f2; border: 1px solid #a6e3d6; color: #115e59; font-size: 13.5px; line-height: 1.45; }
+  .done-banner { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #e6f4ea; border: 1px solid #b7e1c1; color: #0d652d; font-size: 13.5px; }
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 13px; line-height: 1.5; color: #33443f; }
+  .steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--primary-soft); color: #0b3b37;
+    display: grid; place-items: center; font-weight: 500; font-size: 12px; }
+  .note { font-size: 13px; color: #33443f; line-height: 1.55; margin: 0; }
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .spec { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: #f7fbfa; }
+  .spec b { display: block; font: 500 14px Sora, Inter, sans-serif; }
+  .spec span { font-size: 12px; color: var(--muted); }
+  /* fun-fact strip: stays inside the panel (the fixed-height sidebar used to push it past the card edge) */
+  .fact { flex: none; margin: 0 var(--pad) var(--pad); padding: 10px 12px; border-radius: 12px; background: #fff8e1; border: 1px solid #fde293;
+    font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  /* sizes: big screens get a taller stage that fills the window; small screens stack */
+  @media (min-width: 1101px) { main { height: calc(100vh - 64px); } .stage, .side { min-height: 0; } }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .stage-body { min-height: 62vh; } .side { overflow: visible; } }
+  @media (max-width: 760px) { .stage-body { grid-template-columns: 1fr; grid-template-rows: minmax(340px, 55vh) 340px; } .crumb { display: none; } }
+
+  /* ---------- PepFold theme (same look as the app pages) */
+  @font-face { font-family: "Sora"; src: url("fonts/sora-var.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root { --bg: #f3f7f6; --line: #dfe9e6; --text: #0f1f1c; --muted: #56685f; --primary: #0f766e; --primary-soft: #d5f5ee; --radius: 18px;
+    --grad: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #14b8a6 100%); }
+  body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1100px 560px at 105% -12%, rgba(20,184,166,.11), transparent 62%), radial-gradient(900px 520px at -12% 112%, rgba(251,191,36,.09), transparent 60%), var(--bg); }
+  h1, h2, h3, .brand, .btn { font-family: Sora, Inter, sans-serif; }
+  .topbar { position: relative; background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid rgba(15,118,110,.1); }
+  .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, #14b8a6, #0f766e 38%, #f59e0b 72%, #fb7185); opacity: .6; }
+  .brand { gap: 11px; font-size: 21px; letter-spacing: -.02em; }
+  .brand-name { font-weight: 600; }
+  .brand-name b { font-weight: 700; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo { width: 34px; height: 34px; filter: drop-shadow(0 4px 8px rgba(13,148,136,.3)); }
+  .card { border-color: rgba(15,80,70,.09); box-shadow: 0 6px 20px -8px rgba(15,60,50,.16), 0 2px 6px -2px rgba(15,60,50,.06); }
+  .stage-head h1 { font-weight: 650; letter-spacing: -.02em; }
+  .sec h2 { font-weight: 600; }
+  .pane { background: radial-gradient(circle at 50% 45%, #fff 0%, #e6f6f1 100%); border-color: #e1eeea; }
+  #pct { font-weight: 650; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kpi .big { font-weight: 650; }
+  .btn { border-radius: 12px; font-weight: 600; transition: transform .12s, box-shadow .15s; }
+  .btn.primary { background: var(--grad); box-shadow: 0 8px 18px -9px rgba(13,148,136,.7), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn.primary:hover { transform: translateY(-1px); }
+  .btn.primary:disabled { background: #e3ebe9; color: #93a4a0; box-shadow: none; transform: none; }
+  .btn.outline { border-color: #bfe3da; background: #fff; }
+  .bar > i { background: linear-gradient(90deg, #0f766e, #14b8a6, #f59e0b); }
+  .mini > i { background: var(--grad); }
+  .steps li::before { background: var(--grad); color: #fff; }
+  .fact { background: #fff7e6; border-color: #fde3a7; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../#/">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="pfTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#115e59"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#pfTile)"/>
+      <path d="M12 44 L20 30 L28 44 L36 30 C40 23 50 22 51.5 30 C53 38 44 42 40 37" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="44" r="5" fill="#fbbf24" stroke="#fff" stroke-width="2.2"/><circle cx="28" cy="44" r="3.1" fill="#fff"/>
+      <circle cx="40" cy="37" r="5" fill="#fb7185" stroke="#fff" stroke-width="2.2"/>
+    </svg>
+    <span class="brand-name">Pep<b>Fold</b></span>
+  </a>
+  <span class="crumb">/ Set up offline models</span>
+  <span class="spacer"></span>
+  <a class="btn outline" href="../#/">Back to PepFold</a>
+</header>
+
+<main>
+  <section class="card stage">
+    <div class="stage-head">
+      <div>
+        <h1 id="title">Setting up PepFold on your computer</h1>
+        <p class="sub" id="subtitle">Watch ubiquitin fold as the models arrive — click any bead to see that amino acid's atoms and bonds.</p>
+      </div>
+    </div>
+    <div class="stage-body">
+      <div class="pane">
+        <div class="v" id="viewer"></div>
+        <div class="ov" id="pct">0%</div>
+        <div class="ov" id="foldState">unfolded chain</div>
+        <div class="ov hint" id="hint">drag to rotate · scroll to zoom · click a bead</div>
+        <div class="ov legend-ss"><span><i style="background:#d81b60"></i>α-helix</span><span><i style="background:#f9a825"></i>β-strand</span><span><i style="background:#8e9bb0"></i>loop</span></div>
+      </div>
+      <div class="pane chem-pane">
+        <div class="ph" id="chemTitle"><span class="k">Chemistry close-up</span></div>
+        <div class="chem-v"><div id="chem"></div>
+          <div class="ov" id="chemEmpty"><span class="big">🔬</span>Click a bead on the protein<br>to see every atom and bond<br>of that amino acid.</div></div>
+        <div id="chemInfo" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="card side">
+    <div class="sec">
+      <h2>One-time download</h2>
+      <div class="pending-note" id="pendingNote"></div>
+      <div class="kpi"><span class="big" id="bigSize">694 MB</span><span class="muted" id="bytes">Checking what is already in this browser…</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="stats"><span id="eta"></span></div>
+      <div class="actions">
+        <button class="btn primary" id="go">Start download</button>
+        <button class="btn text" id="skip" title="Open PepFold now; you can download the models later">Skip for now — open PepFold</button>
+      </div>
+      <p class="skip-note" id="skipNote">You can look around, open demo jobs and shared links without it. Predicting with PepFold brings you back here.</p>
+      <div class="done-banner" id="doneBanner"></div>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="sec">
+      <h2>Files</h2>
+      <ul class="files" id="files"></ul>
+    </div>
+    <div class="sec">
+      <h2>Why is something downloading?</h2>
+      <p class="note">PepFold runs <b>entirely in your browser</b> — no server does the work, which keeps the site free and always on.
+        The trained networks are stored in this browser after the first visit, and your sequence stays on your computer
+        (apart from the AlphaFold DB / ESMFold lookups).</p>
+    </div>
+    <div class="sec">
+      <h2>How a prediction works</h2>
+      <ol class="steps">
+        <li><span><b>Look up known structures</b> — AlphaFold Database, otherwise ESMFold (76 % correct folds, 30–150 aa test set).</span></li>
+        <li><span><b>Read the sequence</b> — the ESM-2 language model (the 650 MB file) describes each amino acid and its likely contacts.</span></li>
+        <li><span><b>Fold it</b> — PepFold, an AlphaFold 2-style network (6 MB), builds 3D coordinates and refines them 3 more times.</span></li>
+        <li><span><b>Rank and check</b> — 5 models are ranked by confidence and validated, all on your machine.</span></li>
+      </ol>
+    </div>
+    <div class="sec">
+      <h2>What you need</h2>
+      <div class="specs">
+        <div class="spec"><b>~720 MB</b><span>stored once</span></div>
+        <div class="spec"><b>~2 GB</b><span>free memory</span></div>
+        <div class="spec"><b>Laptop / desktop</b><span>GPU optional</span></div>
+        <div class="spec"><b>Modern browser</b><span>Chrome · Edge · Firefox · Safari</span></div>
+      </div>
+      <p class="note" style="margin-top:10px;color:var(--muted);font-size:12.5px">Private windows forget the files when closed; clearing browsing data removes them.</p>
+    </div>
+    <div class="fact" id="fact"></div>
+  </aside>
+</main>
+
+<script src="mf-core.js"></script>
+<script src="mf-local.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  const back = new URL("../#/", location.href).href;  // always return to the server page
+  // a prediction is waiting for these models (sent here by the Predict button): tell the user, and say what Skip does
+  const pending = (() => { try { return JSON.parse(sessionStorage.getItem("mf_pending_job") || "null"); } catch (e) { return null; } })();
+  if (pending) {
+    $("#pendingNote").style.display = "block";
+    $("#pendingNote").innerHTML = `Your prediction <b>${String(pending.name || "job").replace(/[<>&"]/g, "")}</b> starts as soon as PepFold is downloaded.`;
+    $("#skipNote").textContent = "Skip runs this job with the AlphaFold DB / ESMFold structure only, without PepFold.";
+    $("#skip").textContent = "Skip — run without PepFold";
+  }
+  // Opening the site shows this page until PepFold is downloaded. Skipping (or the Back / logo links) lets the user
+  // into the server for the rest of this tab; the next visit asks again. The download sets mf_models_ready for good.
+  const seen = () => sessionStorage.setItem("mf_setup_skipped", "1");
+  document.querySelectorAll('a[href="../#/"]').forEach((a) => a.addEventListener("click", () => { seen(); sessionStorage.removeItem("mf_pending_job"); }));  // leaving = cancel the waiting job
+  const fmt = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + " MB");
+
+  // ---------------------------------------------------------------- the protein: ubiquitin (AlphaFold DB, P0CG48)
+  const SEQ = "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG";
+  const SS = "-EEEEEE----EEEEE-----EHHHHHHHHHHHH---HHHEEEEE--EE-----EHHHH-----EEEEEEE-----";
+  const L = SEQ.length;
+  const ATOMS = await (await fetch("data/ubiquitin_atoms.json")).json();  // [resi, name, element, x, y, z] (AlphaFold DB)
+  const native = Array.from({ length: L }, (_, i) => { const a = ATOMS.find((t) => t[0] === i + 1 && t[1] === "CA"); return [a[3], a[4], a[5]]; });
+  // unfolded start: a loose random-coil-like chain (3.8 Å steps, wandering direction)
+  const extended = (() => {
+    const out = []; let p = [0, 0, 0], th = 0, ph = 0;
+    for (let i = 0; i < L; i++) {
+      out.push(p.slice());
+      th += 0.95 * Math.sin(i * 0.9) + 0.6 * Math.cos(i * 0.37); ph += 0.8 * Math.cos(i * 0.61) + 0.3 * Math.sin(i * 1.3);
+      p = [p[0] + 3.8 * Math.cos(th) * Math.cos(ph), p[1] + 3.8 * Math.sin(th) * Math.cos(ph), p[2] + 3.8 * Math.sin(ph)];
+    }
+    const c = out.reduce((a, x) => a.map((v, k) => v + x[k] / L), [0, 0, 0]);
+    return out.map((x) => x.map((v, k) => v - c[k]));
+  })();
+  const al = MFCore.kabsch(extended, native);  // align so the morph does not spin
+  const start = extended.map((x) => [0, 1, 2].map((r) => al.R[r][0] * x[0] + al.R[r][1] * x[1] + al.R[r][2] * x[2] + al.t[r]));
+
+  const NAMES = { A: "Alanine", R: "Arginine", N: "Asparagine", D: "Aspartate", C: "Cysteine", Q: "Glutamine", E: "Glutamate", G: "Glycine",
+    H: "Histidine", I: "Isoleucine", L: "Leucine", K: "Lysine", M: "Methionine", F: "Phenylalanine", P: "Proline", S: "Serine",
+    T: "Threonine", W: "Tryptophan", Y: "Tyrosine", V: "Valine" };
+  const KIND = { A: "hydrophobic", V: "hydrophobic", L: "hydrophobic", I: "hydrophobic", M: "hydrophobic", F: "aromatic", W: "aromatic",
+    Y: "aromatic", G: "flexible", P: "rigid", S: "polar", T: "polar", N: "polar", Q: "polar", C: "polar", H: "charged +", K: "charged +",
+    R: "charged +", D: "charged −", E: "charged −" };
+  // formula, side-chain description (one line per amino acid)
+  const CHEM = {
+    A: ["C₃H₇NO₂", "a single methyl group (–CH₃): small and water-avoiding."],
+    R: ["C₆H₁₄N₄O₂", "a long chain ending in a guanidinium group that carries a + charge."],
+    N: ["C₄H₈N₂O₃", "an amide (–CONH₂) that forms hydrogen bonds."],
+    D: ["C₄H₇NO₄", "a carboxylate (–COO⁻) with a − charge."],
+    C: ["C₃H₇NO₂S", "a thiol (–SH); two cysteines can link by a disulfide bond."],
+    Q: ["C₅H₁₀N₂O₃", "a longer amide side chain, a good hydrogen-bond partner."],
+    E: ["C₅H₉NO₄", "a carboxylate one carbon longer than aspartate, − charge."],
+    G: ["C₂H₅NO₂", "no side chain at all (just H) — the most flexible residue."],
+    H: ["C₆H₉N₃O₂", "an imidazole ring that can switch charge near neutral pH."],
+    I: ["C₆H₁₃NO₂", "a branched hydrocarbon that packs into the protein core."],
+    L: ["C₆H₁₃NO₂", "a branched hydrocarbon, the most common core residue."],
+    K: ["C₆H₁₄N₂O₂", "a long chain ending in an amine (–NH₃⁺) with a + charge."],
+    M: ["C₅H₁₁NO₂S", "a flexible chain containing sulfur (thioether)."],
+    F: ["C₉H₁₁NO₂", "a benzene ring: flat, aromatic and water-avoiding."],
+    P: ["C₅H₉NO₂", "a ring that loops back onto the backbone, kinking the chain."],
+    S: ["C₃H₇NO₃", "a hydroxyl (–OH), small and polar."],
+    T: ["C₄H₉NO₃", "a hydroxyl plus a methyl: polar but a bit bulky."],
+    W: ["C₁₁H₁₂N₂O₂", "an indole double ring, the largest side chain."],
+    Y: ["C₉H₁₁NO₃", "a phenol ring: aromatic with a polar –OH tip."],
+    V: ["C₅H₁₁NO₂", "a short branched hydrocarbon, likes β-strands."],
+  };
+  const SITE = { 1: "Met1 — linear (M1) ubiquitin chains attach here.", 6: "Lys6 — one of seven lysines used to build ubiquitin chains.",
+    8: "Leu8 — part of the hydrophobic patch that partners recognise.", 44: "Ile44 — centre of the famous hydrophobic binding patch.",
+    48: "Lys48 — K48 chains are the classic ‘destroy me’ tag for the proteasome.", 63: "Lys63 — K63 chains signal DNA repair instead of destruction.",
+    76: "Gly76 — the tail glycine that is attached to target proteins." };
+  const FACTS = [
+    "Ubiquitin is found in almost every cell of every animal and plant — and its sequence barely changed in a billion years.",
+    "A protein folds in microseconds to seconds. Trying every shape one by one would take longer than the age of the universe (Levinthal’s paradox).",
+    "AlphaFold 2 (2020) solved much of the 50-year-old protein-folding problem; its creators shared the 2024 Nobel Prize in Chemistry.",
+    "ESM-2, the language model being downloaded, learned about protein structure just by reading ~65 million protein sequences — no 3D data.",
+    "All 20 amino acids share the same backbone (N–Cα–C=O); only the side chain differs. Click a few beads to compare them.",
+    "Grey = carbon, blue = nitrogen, red = oxygen, yellow = sulfur. Hydrogens are left out, as in most protein structures.",
+    "Helices (pink when folded here) and β-strands (gold) form first; the loops and the floppy tail settle last.",
+  ];
+  let factI = 0;
+  const showFact = () => { $("#fact").innerHTML = `💡 ${FACTS[factI % FACTS.length]}`; factI++; };
+  showFact(); setInterval(showFact, 9000);
+
+  // ---------------------------------------------------------------- folding view (bead-and-tube Cα trace)
+  const viewer = $3Dmol.createViewer($("#viewer"), { backgroundColor: "white", antialias: true });
+  viewer.setBackgroundColor(0xffffff, 0);
+  const SSC = { H: "#d81b60", E: "#f9a825", "-": "#8e9bb0" };
+  const PL = (v) => (v > 90 ? "#0053d6" : v > 70 ? "#65cbf3" : v > 50 ? "#ffdb13" : "#ff7d45");
+  let frac = 0, target = 0, selected = null, userZoom = 1;
+  const ease = (t) => t * t * (3 - 2 * t);
+  function coordsAt(f) {
+    return native.map((n, i) => {
+      const lag = (SS[i] === "-" ? 0.12 : 0) + (i > 70 ? 0.12 : 0);
+      const t = ease(Math.min(1, Math.max(0, f * (1 + lag) - lag)));
+      const wob = (1 - t) * 1.2, ph = performance.now() / 700;
+      return [0, 1, 2].map((k) => start[i][k] * (1 - t) + n[k] * t + wob * Math.sin(i * 1.7 + k * 2.1 + ph));
+    });
+  }
+  const pdbFor = (X) => X.map((x, i) => `ATOM  ${String(i + 1).padStart(5)}  CA  ${MFCore.RES1TO3[SEQ[i]]} A${String(i + 1).padStart(4)}    ` +
+    `${x[0].toFixed(3).padStart(8)}${x[1].toFixed(3).padStart(8)}${x[2].toFixed(3).padStart(8)}  1.00  0.00           C`).join("\n") + "\nEND\n";
+  function draw() {
+    const X = coordsAt(frac), folded = frac > 0.85;
+    const color = (i) => (i + 1 === selected ? "#111111" : folded ? SSC[SS[i]] : PL(30 + 65 * frac + 10 * Math.sin(i + 1)));
+    viewer.removeAllModels(); viewer.removeAllShapes();
+    viewer.addModel(pdbFor(X), "pdb");
+    for (let i = 0; i < L - 1; i++) {
+      const a = X[i], b = X[i + 1];
+      viewer.addCylinder({ start: { x: a[0], y: a[1], z: a[2] }, end: { x: b[0], y: b[1], z: b[2] }, radius: 0.5, color: color(i), fromCap: 1, toCap: 1 });
+    }
+    viewer.setStyle({}, { sphere: { colorfunc: (a) => color(a.resi - 1), radius: folded ? 0.85 : 1.1 } });
+    viewer.setStyle({ resi: selected ? [selected] : [] }, { sphere: { color: "#111111", radius: 1.6 } });
+    viewer.setClickable({}, true, (a) => pick(a.resi));
+    viewer.setHoverable({}, true, (a) => { $("#hint").textContent = `${NAMES[SEQ[a.resi - 1]]} ${a.resi} — click to see its atoms`; },
+      () => { $("#hint").textContent = "drag to rotate · scroll to zoom · click a bead"; });
+    viewer.zoomTo();
+    if (userZoom !== 1) viewer.zoom(userZoom);
+    viewer.render();
+  }
+  $("#viewer").addEventListener("wheel", (e) => { userZoom = Math.min(4, Math.max(0.4, userZoom * (e.deltaY < 0 ? 1.1 : 0.9))); }, { passive: true });
+  viewer.spin("y", 0.35);
+  let lastDraw = 0;
+  (function loop(t) {
+    frac += (target - frac) * 0.04;
+    if (t - lastDraw > (Math.abs(target - frac) > 0.002 ? 90 : 400)) { lastDraw = t; draw(); }
+    $("#pct").textContent = `${Math.round(100 * target)}%`;
+    $("#foldState").textContent = frac < 0.15 ? "unfolded chain" : frac < 0.55 ? "collapsing — water-avoiding residues hide inside"
+      : frac < 0.85 ? "helix and strands forming" : frac < 0.999 ? "settling into the native fold" : "folded: ubiquitin (β-grasp fold) ✔";
+    requestAnimationFrame(loop);
+  })(0);
+
+  // ---------------------------------------------------------------- chemistry close-up (ball-and-stick, real atoms)
+  const chem = $3Dmol.createViewer($("#chem"), { backgroundColor: "white", antialias: true });
+  // both viewers follow their panes when the window (or layout) changes size
+  const ro = new ResizeObserver(() => { try { viewer.resize(); chem.resize(); viewer.render(); chem.render(); } catch (e) {} });
+  ro.observe($("#viewer")); ro.observe($("#chem"));
+  chem.setBackgroundColor(0xffffff, 0);
+  const ELC = { C: "#909090", N: "#3050f8", O: "#ff2010", S: "#e6c200" };
+  function pick(resi) {
+    selected = resi; draw();
+    const aa = SEQ[resi - 1], [formula, desc] = CHEM[aa];
+    const mine = ATOMS.filter((a) => a[0] === resi);
+    // the residue plus the neighbouring backbone atoms it is bonded to (shown faded) for context
+    const ctx = ATOMS.filter((a) => (a[0] === resi - 1 && a[1] === "C") || (a[0] === resi + 1 && a[1] === "N"));
+    const pdb = [...mine, ...ctx].map((a, k) => `ATOM  ${String(k + 1).padStart(5)} ${a[1].length < 4 ? " " + a[1].padEnd(3) : a[1]} ${MFCore.RES1TO3[SEQ[a[0] - 1]]} A${String(a[0]).padStart(4)}    ` +
+      `${a[3].toFixed(3).padStart(8)}${a[4].toFixed(3).padStart(8)}${a[5].toFixed(3).padStart(8)}  1.00  0.00          ${a[2].padStart(2)}`).join("\n") + "\nEND\n";
+    chem.removeAllModels(); chem.removeAllLabels();
+    chem.addModel(pdb, "pdb");
+    chem.setStyle({ resi }, { stick: { radius: 0.2, colorscheme: { prop: "elem", map: ELC } }, sphere: { scale: 0.32, colorscheme: { prop: "elem", map: ELC } } });
+    chem.setStyle({ resi: [resi - 1, resi + 1] }, { stick: { radius: 0.1, opacity: 0.35, color: "#b0b6c0" } });
+    const BB = new Set(["N", "CA", "C", "O", "OXT"]);
+    // label the backbone N/CA/C and the side-chain tip atoms only (all labels at once overlap on a small panel)
+    const tip = mine.filter((a) => !BB.has(a[1])).slice(-2).map((a) => a[1]);
+    mine.filter((a) => ["N", "CA", "C"].includes(a[1]) || tip.includes(a[1])).forEach((a) => chem.addLabel(a[1] === "CA" ? "Cα" : a[1],
+      { position: { x: a[3], y: a[4], z: a[5] }, fontSize: 11, fontColor: "#10201d", backgroundColor: "#ffffff", backgroundOpacity: 0.75,
+        borderThickness: 0, inFront: true, alignment: "bottomCenter", screenOffset: { x: 0, y: -8 } }));
+    // fit: zoom so the residue's largest extent fills the panel (long side chains like Lys/Arg need less zoom)
+    const ext = Math.max(...mine.map((p) => Math.max(...mine.map((r) => Math.hypot(p[3] - r[3], p[4] - r[4], p[5] - r[5])))));
+    // fit: zoomTo() frames the residue in the pane; then back off slightly so the rotating side chain never leaves it
+    chem.zoomTo({ resi }); chem.zoom(ext > 7 ? 0.8 : 0.95); chem.spin("y", 0.5); chem.render();
+    const sc = mine.filter((a) => !BB.has(a[1])).length;
+    $("#chemEmpty").hidden = true;
+    $("#chemTitle").innerHTML = `<b>${NAMES[aa]} ${resi}</b><br><span class="k">${aa} · ${KIND[aa]} · ${formula}</span>`;
+    $("#chemInfo").hidden = false;
+    $("#chemInfo").innerHTML = `${mine.length} heavy atoms (backbone N–Cα–C=O + ${sc} in the side chain). Side chain: ${desc}` +
+      (SITE[resi] ? `<br>⭐ ${SITE[resi]}` : "") +
+      `<div class="legend"><span><i style="background:${ELC.C}"></i>C</span><span><i style="background:${ELC.N}"></i>N</span><span><i style="background:${ELC.O}"></i>O</span><span><i style="background:${ELC.S}"></i>S</span><span style="color:#9aa0a6">faded = neighbours</span></div>`;
+  }
+
+  // ---------------------------------------------------------------- download + progress
+  let items = [], startT = 0, startBytes = 0, running = false;
+  const files = $("#files");
+  async function refreshPlan() {
+    items = await MFLocal.plan();
+    files.innerHTML = items.map((it) => `<li data-k="${it.key}"><span class="nm" title="${it.label}">${it.label}<br><span class="sz">${fmt(it.size)}</span></span>
+      <span class="mini"><i style="width:${it.cached ? 100 : 0}%"></i></span><span class="tag ${it.cached ? "ok" : ""}">${it.cached ? "in browser" : "waiting"}</span></li>`).join("");
+    const need = items.filter((it) => !it.cached).reduce((a, it) => a + it.size, 0), total = items.reduce((a, it) => a + it.size, 0);
+    $("#bigSize").textContent = fmt(need || total);
+    if (!need) { $("#bytes").textContent = "already in this browser"; $("#go").textContent = "Prepare & continue"; target = Math.max(target, 0.9); }
+    else { $("#bytes").textContent = need < total ? `to download · ${fmt(total - need)} already here` : "to download, then stored"; $("#go").textContent = `Start download (${fmt(need)})`; }
+    update();
+  }
+  function update() {
+    const total = items.reduce((a, it) => a + it.size, 0) || 1;
+    let have = 0, ready = 0;
+    for (const it of items) {
+      const st = MFLocal.progress.state.files[it.key];
+      const g = it.cached ? it.size : st ? Math.min(it.size, st.status === "downloading" ? st.got : st.total || it.size) : 0;
+      have += g; if (st && st.status === "ready") ready++;
+      const li = files.querySelector(`li[data-k="${CSS.escape(it.key)}"]`);
+      if (li) {
+        li.querySelector(".mini i").style.width = `${Math.round(100 * g / it.size)}%`;
+        const s = st ? st.status : it.cached ? "cached" : "waiting", tag = li.querySelector(".tag");
+        tag.textContent = { waiting: "waiting", downloading: `${Math.round(100 * g / it.size)}%`, done: "downloaded", cached: "in browser", loading: "preparing…", ready: "ready ✔" }[s] || s;
+        tag.className = "tag" + (["done", "cached", "ready"].includes(s) ? " ok" : "");
+      }
+    }
+    const nSess = items.filter((it) => it.key !== "engine").length;
+    target = Math.min(1, 0.9 * have / total + 0.1 * ready / nSess);   // 90 % download, 10 % preparing
+    $("#bar").style.width = `${Math.round(100 * target)}%`;
+    if (running && have < total) {
+      const dt = (performance.now() - startT) / 1000, rate = (have - startBytes) / Math.max(dt, 0.5);
+      $("#bigSize").textContent = `${Math.round(100 * have / total)}%`; $("#bytes").textContent = `${fmt(have)} of ${fmt(total)}`;
+      $("#eta").textContent = rate > 1e4 ? `${(rate * 8 / 1e6).toFixed(0)} Mbit/s · about ${Math.max(1, Math.round((total - have) / rate))} s left` : "";
+    } else if (running) $("#eta").textContent = ready < nSess ? "Preparing the networks on your computer…" : "";
+  }
+  window.addEventListener("mf-download", update);
+  $("#skip").onclick = () => { seen(); if (pending) sessionStorage.setItem("mf_skip_minifold", "1"); location.href = back; };
+
+  $("#go").onclick = async () => {
+    running = true; $("#go").disabled = true; $("#err").textContent = "";
+    startT = performance.now(); startBytes = items.filter((it) => it.cached).reduce((a, it) => a + it.size, 0);
+    try {
+      await MFLocal.preload();
+      update(); target = 1;
+      localStorage.setItem("mf_models_ready", "1");
+      seen();
+      $("#title").textContent = "PepFold is ready on this computer 🎉";
+      $("#bigSize").textContent = "Ready"; $("#bytes").textContent = "stored in this browser"; $("#eta").textContent = "";
+      // go back to the server automatically (a pending job is submitted there)
+      let n = 4;
+      const tick = () => {
+        $("#doneBanner").style.display = "block";
+        $("#doneBanner").innerHTML = `Taking you to PepFold in <b>${n}</b> s… <a href="${back}">go now</a> · <a href="#" id="stay">stay here</a>`;
+        $("#stay").onclick = (e) => { e.preventDefault(); clearInterval(tmr); $("#doneBanner").innerHTML = `Done. <a href="${back}">Open PepFold →</a>`; };
+        if (n-- <= 0) { clearInterval(tmr); location.href = back; }
+      };
+      const tmr = setInterval(tick, 1000); tick();
+      $("#go").disabled = false; $("#go").textContent = "Open PepFold →"; $("#go").onclick = () => (location.href = back);
+    } catch (e) {
+      console.error(e);
+      $("#err").textContent = `Download stopped: ${e.message}. Check your connection and press the button to resume — finished files are kept.`;
+      $("#go").disabled = false; $("#go").textContent = "Resume download"; running = false;
+    }
+  };
+  await refreshPlan();
+  if (q.get("auto") === "1") $("#go").click();
+  if (q.get("preview")) { const v = +q.get("preview"); setInterval(() => { target = v; }, 50); }
+  if (q.get("pick")) setTimeout(() => pick(+q.get("pick")), 600);
+})();
+</script>
+</body>
+</html>

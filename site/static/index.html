@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PepFold · protein structure prediction in your browser</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/style.css?v=pepfold1">
+<script src="/static/vendor/3Dmol-min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="pfTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#115e59"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#pfTile)"/>
+      <path d="M12 44 L20 30 L28 44 L36 30 C40 23 50 22 51.5 30 C53 38 44 42 40 37" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="44" r="5" fill="#fbbf24" stroke="#fff" stroke-width="2.2"/><circle cx="28" cy="44" r="3.1" fill="#fff"/>
+      <circle cx="40" cy="37" r="5" fill="#fb7185" stroke="#fff" stroke-width="2.2"/>
+    </svg>
+    <span class="brand-name">Pep<b>Fold</b></span>
+  </a>
+  <span class="spacer"></span>
+  <span id="modelChip" class="chip">Model: checking…</span>
+  <a class="topbar-link" href="#/about">About</a>
+  <div class="user-menu" id="userMenu" hidden>
+    <button class="avatar" id="avatarBtn" title="Account"></button>
+    <div class="user-pop" id="userPop" hidden>
+      <div class="up-name" id="upName"></div><div class="up-mail" id="upMail"></div>
+      <button class="btn text" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+  <a class="btn primary sm-top" id="signinLink" href="#/signin" hidden>Sign in</a>
+</header>
+
+<div class="layout">
+  <nav class="sidenav" id="sidenav">
+    <a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Predict</a>
+    <a href="#/jobs" data-nav="jobs"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8z"/></svg>Job history</a>
+    <a href="#/about" data-nav="about"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>About PepFold</a>
+    <div class="nav-foot">Running locally on<br><code id="hostLabel"></code></div>
+  </nav>
+
+  <main id="view"></main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- ======================================================= templates -->
+
+<template id="tpl-signin">
+  <section class="auth-page">
+    <div class="auth-hero">
+      <div class="auth-kicker"><span class="dot"></span> Runs entirely on this machine · 30–80 residue proteins</div>
+      <h1>From sequence to structure<br><span class="grad">in about a second.</span></h1>
+      <p class="auth-tag">PepFold reads an amino-acid sequence, predicts how it folds, and then checks itself against
+        AlphaFold, telling you how far to trust every residue.</p>
+
+      <div class="seq-demo card">
+        <div class="sd-head">
+          <div><b>Ubiquitin</b> <span class="muted">· human · 76 aa · hover any residue</span></div>
+          <div class="seg sd-mode" id="sdMode">
+            <button data-m="ss" class="on">Structure</button><button data-m="plddt">Confidence</button><button data-m="dev">vs AlphaFold</button>
+          </div>
+        </div>
+        <div class="sd-seq" id="sdSeq"></div>
+        <div class="sd-track" id="sdTrack"></div>
+        <div class="sd-info" id="sdInfo">Each letter is one amino acid. Colours show what PepFold predicted for it.</div>
+        <div class="sd-legend" id="sdLegend"></div>
+      </div>
+
+      <div class="auth-lower">
+      <div class="auth-stats">
+        <div><b>56–60%</b><span>correct folds on 253 unseen small proteins</span></div>
+        <div><b>80%</b><span>right when confidence is high (pLDDT ≥ 80)</span></div>
+        <div><b>~1 s</b><span>per model, no internet or GPU needed</span></div>
+      </div>
+
+      <div class="auth-how card">
+      <div class="auth-steps">
+        <button class="step on" data-s="0"><i>1</i>Predict</button>
+        <button class="step" data-s="1"><i>2</i>Compare</button>
+        <button class="step" data-s="2"><i>3</i>Validate</button>
+        <button class="step" data-s="3"><i>4</i>Share or keep private</button>
+      </div>
+      <div class="step-text" id="stepText"></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="auth-card card">
+      <div class="tabs auth-tabs" id="authTabs"><button data-m="signin" class="on">Sign in</button><button data-m="signup">Create account</button></div>
+      <form id="authForm" autocomplete="on">
+        <label class="field-label" for="auName" id="auNameLab" hidden>Name</label>
+        <input id="auName" class="auth-in" autocomplete="name" maxlength="60" hidden placeholder="Your name">
+        <label class="field-label" for="auEmail">Email</label>
+        <input id="auEmail" class="auth-in" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label class="field-label" for="auPass">Password</label>
+        <input id="auPass" class="auth-in" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+        <div class="err" id="auErr"></div>
+        <button class="btn primary auth-go" id="auGo" type="submit">Sign in</button>
+      </form>
+      <div class="or"><span>or try a demo account</span></div>
+      <div class="demo-list" id="demoList"></div>
+      <p class="auth-fine">Accounts live on this machine only; passwords are salted and hashed (PBKDF2). Demo accounts come with their
+        own private job history so you can explore results straight away.</p>
+      <button class="btn text" id="browsePublic">Browse public jobs without signing in →</button>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-home">
+  <section class="page">
+    <div class="hero">
+      <span class="pf-kicker"><i></i>In-browser protein folding · AlphaFold 2–style</span>
+      <h1>Predict protein <span class="pf-grad">structures</span></h1>
+      <p>Paste a single protein chain to get its 3D structure. PepFold works best on <b>proteins of 30–150 residues</b>.
+        Each job also fetches the matching <b>AlphaFold Database</b> model (exact sequence) or an <b>ESMFold</b> prediction
+        as a reference, then compares, validates and scores PepFold against it.</p>
+    </div>
+
+    <div class="examples-head">
+      <h2>Try an example</h2>
+      <span class="plot-hint">Click to load · hover for details</span>
+    </div>
+    <div class="example-grid" id="exampleGrid"></div>
+
+    <details class="own-seq">
+      <summary><b>Try your own protein</b> <span class="muted">— where to find a sequence (RCSB PDB, UniProt) and which formats work</span></summary>
+      <div class="own-grid">
+        <div>
+          <h4>1 · Find a protein</h4>
+          <ul>
+            <li><a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB Protein Data Bank ↗</a> — search a name (e.g. <i>insulin</i>, <i>myoglobin</i>), open an entry, then
+              <b>Download Files → FASTA Sequence</b>, or open <code>https://www.rcsb.org/fasta/entry/1UBQ</code> (replace 1UBQ with any PDB ID).</li>
+            <li><a href="https://www.uniprot.org/" target="_blank" rel="noopener">UniProt ↗</a> — every known protein; open an entry and use <b>Download → FASTA</b>.
+              Proteins with a UniProt entry usually have an AlphaFold DB model too, which PepFold fetches as the reference.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>2 · Paste it here</h4>
+          <ul>
+            <li><b>Plain sequence</b> of one-letter amino-acid codes, e.g. <code>MQIFVKTLTGKTITLEV…</code> (spaces, line breaks and lower case are fine).</li>
+            <li><b>FASTA</b> — a header line starting with <code>&gt;</code> followed by the sequence. If the file has several chains, the <b>first chain</b> is used.</li>
+            <li>Allowed letters: <code>A C D E F G H I K L M N P Q R S T V W Y</code>, plus <code>X</code> for unknown. 10–1000 residues; best results for <b>30–150</b>.</li>
+            <li>One chain only: complexes, DNA/RNA and ligands are not modelled.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <div class="card entity-card">
+      <div class="seq-head">
+        <label class="field-label" for="seqInput">Protein sequence <span class="muted">(single chain, one-letter amino-acid codes)</span></label>
+        <span class="len-chip" id="lenChip"></span>
+      </div>
+      <textarea id="seqInput" spellcheck="false" placeholder="Paste a protein sequence (one-letter codes), e.g. MQIFVKTLTGKTITLEVEPSDTIENVKAK…"></textarea>
+      <div class="seq-meta">
+        <span id="seqLen">0 residues</span>
+        <span id="seqErr" class="err"></span>
+      </div>
+      <div class="options">
+        <div class="opt" data-tip="mf">
+          <label class="toggle"><input type="checkbox" id="mfToggle" checked><span class="slider"></span>
+            Run PepFold <span class="muted">(on this machine)</span></label>
+          <span class="help" tabindex="0">?</span>
+          <div class="tip"><b>Run PepFold</b><br>On: PepFold predicts the structure locally (about 1–3 s per model for 30–80 aa) and is scored
+            against the reference.<br>Off: only the AlphaFold DB / ESMFold reference is fetched; no PepFold structure,
+            comparison, uncertainty or PepFold validation.</div>
+        </div>
+        <div class="opt" data-tip="msa">
+          <label class="toggle"><input type="checkbox" id="msaToggle"><span class="slider"></span>
+            Use MSA <span class="muted">(ColabFold search)</span></label>
+          <span class="help" tabindex="0">?</span>
+          <div class="tip"><b>Multiple sequence alignment</b><br>Searches related sequences on the public ColabFold MMseqs2 server
+            (needs internet, adds about 1–5 min).<br>The current small-protein model was trained mostly <i>without</i> MSAs (it uses ESM-2
+            language-model features), so this rarely changes the result. Leave off unless you are experimenting.</div>
+        </div>
+        <div class="opt" data-tip="models">
+          <label class="inline">Models
+            <select id="nModelsSel"><option>1</option><option>3</option><option selected>5</option></select></label>
+          <span class="help" tabindex="0">?</span>
+          <div class="tip"><b>Number of models (seeds)</b><br>PepFold folds the sequence this many times (model 0 deterministic, the rest
+            with dropout sampling) and keeps the most confident one.<br><b>More models</b> = better uncertainty estimate (per-residue
+            spread, PAE, pTM) and a slightly more reliable pick, but proportionally slower.<br><b>1</b> = fastest; no uncertainty panel.</div>
+        </div>
+        <div class="opt" data-tip="recycles">
+          <label class="inline">Recycles
+            <select id="recycleSel"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label>
+          <span class="help" tabindex="0">?</span>
+          <div class="tip"><b>Recycling iterations</b><br>How many times PepFold feeds its own prediction back in to refine it (AlphaFold
+            uses 3).<br><b>0</b> = single pass, fastest, usually rougher.<br><b>3</b> = recommended.<br><b>4–6</b> = slower; occasionally tightens
+            loops, rarely changes the fold.</div>
+        </div>
+      </div>
+      <div class="vis-row">
+        <span class="tb-lab">Visibility</span>
+        <div class="seg" id="visSeg"><button data-v="private" class="on" title="Only you can see this job">🔒 Private</button><button data-v="public" title="Anyone can see this job in Public jobs">🌐 Public</button></div>
+        <span class="muted" id="visHint">Only you can see this job and its results.</span>
+      </div>
+      <div class="opt-summary" id="optSummary"></div>
+      <div class="actions">
+        <button class="btn text" id="clearBtn">Clear</button>
+        <button class="btn primary" id="continueBtn" disabled>Continue and preview job</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="tabs hist-tabs" id="histTabs"><button data-s="mine" class="on">My jobs <span class="muted">(private + public)</span></button><button data-s="public">Public jobs <span class="muted">(everyone)</span></button></div>
+      <input id="searchJobs" class="search" placeholder="Search by name or sequence">
+    </div>
+    <div class="card table-card"><table class="jobs" id="jobsTable"></table></div>
+    <div class="pager" id="pager"></div>
+  </section>
+</template>
+
+<template id="tpl-jobs">
+  <section class="page">
+    <h1 class="page-h">Job history</h1>
+    <div class="section-head">
+      <div class="tabs hist-tabs" id="histTabs"><button data-s="mine" class="on">My jobs <span class="muted">(private + public)</span></button><button data-s="public">Public jobs <span class="muted">(everyone)</span></button></div>
+      <input id="searchJobs" class="search" placeholder="Search by name or sequence">
+    </div>
+    <div class="card table-card"><table class="jobs" id="jobsTable"></table></div>
+    <div class="pager" id="pager"></div>
+  </section>
+</template>
+
+<template id="tpl-result">
+  <!-- AlphaFold Server-style result page: full-bleed viewer on the left, confidence panel on the right,
+       model selector + scores in the top bar, sequence track across the bottom. -->
+  <section class="afres">
+    <header class="afres-bar">
+      <a href="#/jobs" class="afres-back" title="Back to job history">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></a>
+      <div class="afres-title">
+        <div class="afres-name" id="jobName"></div>
+        <div class="afres-sub"><span id="jobStatus" class="status"></span><button class="vis-pill" id="visBadge" hidden></button><span id="sourceLine"></span></div>
+      </div>
+      <span class="spacer"></span>
+      <div class="afres-scores" id="scoreChips"></div>
+      <div class="afres-break"></div>
+      <div class="seg" id="modelSeg" hidden></div>
+      <button class="btn primary" id="zipBtn" disabled>
+        <svg viewBox="0 0 24 24" class="btn-ic"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>Download</button>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+
+    <div class="afres-main">
+      <div class="afres-viewer card">
+        <div class="vtb">
+          <div class="vtb-row"><span class="tb-lab">View</span><div class="seg" id="reprSeg" title="Representation">
+            <button data-r="cartoon" class="on" title="Ribbon: helices, β-strand arrows, loops">Cartoon</button>
+            <button data-r="cartoon-sticks" title="Cartoon plus every residue as sticks (side chains)">+ Residues</button>
+            <button data-r="cartoon-surface" title="Cartoon inside a transparent molecular surface">+ Surface</button>
+            <button data-r="ball-and-stick" title="All atoms as balls and sticks">Atoms</button>
+            <button data-r="molecular-surface" title="Solvent-excluded surface">Surface</button>
+            <button data-r="spacefill" title="Van der Waals spheres">Spacefill</button>
+            <button data-r="backbone" title="Thin Cα backbone trace">Trace</button>
+            <button data-r="putty" title="Tube whose thickness follows the B-factor column (pLDDT)">Putty</button>
+          </div></div>
+          <div class="vtb-row"><span class="tb-lab">Colour</span><div class="seg" id="colorSeg">
+            <button data-c="plddt-confidence" class="on" title="AlphaFold confidence bands">pLDDT</button>
+            <button data-c="secondary-structure" title="Helix / strand / turn / coil">Secondary structure</button>
+            <button data-c="sequence-id" title="Blue (N-terminus) to red (C-terminus): follow the chain direction">Rainbow N→C</button>
+            <button data-c="residue-name" title="Colour by amino-acid type">Residue type</button>
+            <button data-c="hydrophobicity" title="Hydrophobic core vs. polar surface">Hydrophobicity</button>
+            <button data-c="element-symbol" title="C / N / O / S atoms">Element</button>
+          </div></div>
+          <div class="vtb-row"><span class="tb-lab">Rotate</span><div class="seg" id="motionSeg" title="Rotation">
+            <button data-m="off" class="on" title="No rotation">⏸</button>
+            <button data-m="spin" title="Continuous spin">⟳ Spin</button>
+            <button data-m="rock" title="Rock back and forth ±15°">⇆ Rock</button>
+          </div>
+            <span class="tb-lab gap">Background</span><div class="seg" id="bgSeg2"><button data-b="16777215" class="on" title="White">□</button><button data-b="15790320" title="Grey">▧</button><button data-b="0" title="Black">■</button></div>
+            <span class="sel-label" id="selLabel"></span><button class="icon-btn" id="clearSel" title="Clear selection" hidden><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button><span class="spacer"></span><span class="tb-icons"><button class="icon-btn" id="shotBtn" title="Save image (PNG)"><svg viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button><button class="icon-btn" id="settingsBtn" title="More viewer settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button><button class="icon-btn" id="resetView" title="Reset view"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></span></div>
+        </div>
+        <div class="vsettings" id="vsettings" hidden>
+          <div class="vs-row"><span>Rotation speed</span>
+            <input type="range" id="speedRange" min="0.1" max="2" step="0.1" value="0.6"><span class="muted" id="speedVal">0.6</span></div>
+          <div class="vs-row"><span>Background</span>
+            <div class="seg" id="bgSeg"><button data-b="16777215" class="on">White</button><button data-b="15790320">Grey</button><button data-b="0">Black</button></div></div>
+          <div class="vs-row"><span>Viewer</span>
+            <div class="seg" id="engineSeg" title="Mol* is the viewer used by AlphaFold Server and AlphaFold DB">
+              <button data-e="molstar" class="on">Mol*</button><button data-e="3dmol">3Dmol (lightweight)</button></div>
+            <div class="seg" id="styleSeg"><button data-s="cartoon" class="on">Cartoon</button><button data-s="trace">Trace</button><button data-s="stick">Backbone</button></div></div>
+          <div class="plot-hint">PepFold predicts backbone atoms; side chains in “+ Residues”, “Atoms” and surfaces are drawn from the reference structure or, for PepFold, as Cβ stubs only.
+            Hover a residue to see it on every chart; click it (in 3D or on any chart) to select and zoom.</div>
+        </div>
+        <div id="viewer"><div class="viewer-msg" id="viewerMsg">Waiting for prediction…</div>
+          <iframe id="molstarFrame" title="Mol* 3D viewer" hidden></iframe></div>
+        <div class="legend">
+          <div class="legend-title">Model confidence</div>
+          <div class="legend-row">
+            <span><i style="background:#0053d6"></i>Very high (pLDDT &gt; 90)</span>
+            <span><i style="background:#65cbf3"></i>Confident (90 &gt; pLDDT &gt; 70)</span>
+            <span><i style="background:#ffdb13"></i>Low (70 &gt; pLDDT &gt; 50)</span>
+            <span><i style="background:#ff7d45"></i>Very low (pLDDT &lt; 50)</span>
+          </div>
+          <div class="legend-note" id="legendNote"></div>
+        </div>
+      </div>
+
+      <aside class="afres-side">
+        <div class="card plot-card">
+          <div class="plot-head">
+            <div class="plot-title" id="plotTitle">Predicted aligned error</div>
+            <span class="plot-hint" id="plotSel"></span>
+          </div>
+          <div class="pae-wrap">
+            <div class="pae-ylab">Aligned residue</div>
+            <div class="pae-box"><canvas id="distCanvas" width="300" height="300"></canvas>
+              <div class="pae-brush" id="paeBrush" hidden></div></div>
+          </div>
+          <div class="pae-xlab">Scored residue</div>
+          <div class="cbar"><span>0</span><div class="cbar-grad pae"></div><span id="cbarMax">30</span></div>
+          <div class="cbar-label" id="cbarLabel">Expected position error (Ångströms)</div>
+          <div class="plot-hint" id="plotHint"></div>
+        </div>
+        <div class="card conf-card">
+          <div class="plot-title sm">Confidence by region <span class="muted" id="confWho"></span></div>
+          <div class="conf-bar" id="confBar"></div>
+          <div class="conf-legend" id="confLegend"></div>
+          <div class="plot-title sm" style="margin-top:10px">Lowest-confidence stretches</div>
+          <div class="chips" id="lowChips"></div>
+          <div class="plot-hint">Click a stretch to zoom to it in 3D.</div>
+        </div>
+
+      </aside>
+    </div>
+
+    <div class="info-row">
+      <div class="card info-card" id="refCard" hidden>
+      <div class="ref-title" id="refTitle">Structure</div>
+      <div class="kv"><span>Mean pLDDT</span><b id="rPlddt">–</b></div>
+      <div class="kv"><span>Length</span><b id="mLen">–</b></div>
+      <div class="kv"><span>Secondary structure</span><b id="rSS">–</b></div>
+      <div class="kv"><span>Ramachandran favoured</span><b id="rRama">–</b></div>
+      <div class="kv"><span>Radius of gyration</span><b id="rRg">–</b></div>
+      <div class="m-note" id="rNote"></div>
+      </div>
+      <div class="card info-card exp" id="mfCard" hidden>
+      <div class="ref-title">PepFold <span class="tag">experimental</span></div>
+        <table class="models-table" id="modelsTable"></table>
+      <div class="kv"><span>TM-score vs reference</span><b id="rTm">–</b></div>
+      <div class="kv"><span>Cα RMSD vs reference</span><b id="rRmsd">–</b></div>
+      <div class="kv"><span>lDDT-Cα vs reference</span><b id="rLddt">–</b></div>
+      <div class="kv"><span>Runtime</span><b id="mTime">–</b></div>
+      <div class="m-note" id="mNote"></div>
+      </div>
+    </div>
+
+    <div class="card tools-card">
+      <div class="tabs" id="toolTabs">
+        <button data-t="compare" class="on">Compare with reference</button>
+        <button data-t="validate">Validation</button>
+        <button data-t="uncert">Uncertainty</button>
+      </div>
+      <div class="tab-body" id="tab-compare">
+        <div class="cmp-grid">
+          <div>
+            <div class="kpis" id="cmpKpis"></div>
+            <div class="plot-title sm">Per-residue Cα deviation after superposition (Å)</div>
+            <canvas id="devCanvas" height="130"></canvas>
+            <div class="plot-hint" id="cmpHint"></div>
+            <button class="btn outline sm" id="overlayBtn">Show overlay in 3D</button>
+          </div>
+          <div>
+            <div class="plot-title sm">Distance-difference map |d<sub>PepFold</sub> − d<sub>ref</sub>| (Å)</div>
+            <canvas id="ddmCanvas" width="260" height="260"></canvas>
+            <div class="cbar"><span>0</span><div class="cbar-grad ddm"></div><span>8+</span></div>
+            <div class="plot-hint">Superposition-free: bright cells mark residue pairs whose distance differs between the two models.</div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-body" id="tab-validate" hidden>
+        <div class="val-grid3">
+          <div class="val-col">
+            <div class="plot-title sm" id="ramaTitle">Ramachandran plot</div>
+            <canvas id="ramaCanvas" width="300" height="300"></canvas>
+            <div class="rama-legend">
+              <span><i class="rl r-ah"></i>α-helix (right-handed)</span><span><i class="rl r-b"></i>β-sheet</span>
+              <span><i class="rl r-pp"></i>polyproline II</span><span><i class="rl r-lh"></i>left-handed α (mostly Gly)</span>
+              <span><i class="rl r-alw"></i>allowed</span><span><i class="rd"></i>residue</span><span><i class="rd gly"></i>Gly</span><span><i class="rd out"></i>outlier</span>
+            </div>
+            <div class="plot-hint">Hover a dot to see the residue and its φ/ψ angles; click to zoom to it in 3D.</div>
+          </div>
+          <div class="val-col">
+            <div class="plot-title sm">Where this model’s residues fall</div>
+            <table class="val-table region-table" id="regionTable"></table>
+            <div class="plot-title sm" style="margin-top:14px">How to read it</div>
+            <ul class="read-guide">
+              <li><b>φ (phi)</b> and <b>ψ (psi)</b> are the two backbone torsion angles of each residue; together they fix the local backbone shape.</li>
+              <li>Only a few combinations avoid steric clashes. Well-built structures put <b>≥ 98%</b> of residues in favoured regions and <b>< 0.2%</b> outliers (MolProbity targets).</li>
+              <li>Helical residues cluster near (−63°, −43°); strand residues near (−120°, +130°). Glycine can also sit in the left-handed region (+60°, +45°).</li>
+              <li>Points far from any coloured region usually mark distorted backbone; check them in 3D and in the Uncertainty tab.</li>
+            </ul>
+          </div>
+          <div class="val-col">
+            <div class="plot-title sm" id="valTitle">Structure checks</div>
+            <table class="val-table" id="valTable"></table>
+            <div class="chips" id="valChips"></div>
+            <div class="plot-hint" id="valHint"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-body" id="tab-uncert" hidden>
+        <div class="kpis" id="uncKpis"></div>
+        <div class="plot-title sm">pLDDT (line, left axis) vs. per-residue spread across sampled models (bars, RMSF Å, right axis)</div>
+        <canvas id="uncCanvas" height="170"></canvas>
+        <div class="plot-hint" id="uncHint"></div>
+      </div>
+    </div>
+
+    <div class="card plddt-card">
+      <div class="plot-head">
+        <div class="plot-title">Sequence and per-residue confidence</div>
+        <span class="plot-hint" id="plddtLegend"></span>
+      </div>
+      <canvas id="plddtCanvas" height="120"></canvas>
+      <div class="ss-row"><span class="ss-lab">Secondary structure</span><canvas id="ssCanvas" height="22"></canvas></div>
+      <div class="ss-legend"><span><i class="ss-h"></i>α-helix</span><span><i class="ss-e"></i>β-strand (arrow = N→C direction)</span><span><i class="ss-c"></i>Turn / coil</span>
+        <span class="ss-sum" id="ssSummary"></span></div>
+      <div class="seq-strip" id="seqStrip"></div>
+    </div>
+    <span id="mPlddt" hidden></span><span id="mMsa" hidden></span>
+  </section>
+</template>
+
+<template id="tpl-about">
+  <section class="page about2">
+    <div class="ab-hero">
+      <div class="ab-hero-txt">
+        <span class="ab-kicker">About PepFold</span>
+        <h1>An AlphaFold-style protein folding model, built from scratch and running in your browser</h1>
+        <p>PepFold predicts the 3D structure of a single protein chain from its amino-acid sequence. It re-implements the
+          AlphaFold&nbsp;2 network in PyTorch, was trained on free hardware, and is served as a static website: the neural networks
+          run on <b>your</b> computer, so the site is free, always on and private.</p>
+        <div class="ab-cta"><a class="btn primary" href="#/">Predict a structure</a><a class="btn outline" href="static/download.html">Set up offline models</a></div>
+      </div>
+      <div class="ab-hero-art" id="abArt" aria-hidden="true"></div>
+    </div>
+
+    <div class="ab-stats">
+      <div><b>76 %</b><span>correct folds for the structure shown first (30–150 aa test set)</span></div>
+      <div><b>62 %</b><span>PepFold alone on 30–150 aa (73 % on 81–150 aa)</span></div>
+      <div><b>1.3 M</b><span>PepFold parameters (AlphaFold 2: ~93 M)</span></div>
+      <div><b>Free</b><span>no server, GPU or account needed</span></div>
+    </div>
+
+    <h2 class="ab-h">How a prediction works</h2>
+    <div class="ab-steps">
+      <div class="ab-step"><span class="n">1</span><h3>Look up known structures</h3>
+        <p>The exact sequence is matched against the <a href="https://alphafold.ebi.ac.uk" target="_blank" rel="noopener">AlphaFold Database</a>
+          (UniProt checksum → entry, accepted only if identical). Without an entry, the public
+          <a href="https://esmatlas.com" target="_blank" rel="noopener">ESMFold</a> service predicts one. This is the main result.</p></div>
+      <div class="ab-step"><span class="n">2</span><h3>Read the sequence</h3>
+        <p><b>ESM-2 650M</b> (Meta AI), a protein language model trained on ~65 million sequences, turns every amino acid into a
+          1280-number embedding and estimates which residues touch. Runs in your browser (int8, 650 MB).</p></div>
+      <div class="ab-step"><span class="n">3</span><h3>Fold it with PepFold</h3>
+        <p>The <b>Evoformer</b> (4 blocks of attention and triangle updates) reasons about residue pairs; the <b>structure module</b>
+          (8 layers of Invariant Point Attention) places each residue in 3D. The output is fed back in 3 more times (“recycling”).</p></div>
+      <div class="ab-step"><span class="n">4</span><h3>Rank, compare and validate</h3>
+        <p>Five models are sampled (dropout), ranked by <b>pTM</b> and <b>pLDDT</b>, superposed on the reference (TM-score, RMSD, GDT)
+          and checked (Ramachandran plot, clashes, geometry).</p></div>
+    </div>
+
+    <h2 class="ab-h">Accuracy</h2>
+    <div class="card ab-card">
+      <p class="ab-p">Test set: <b>290 PDB chains released in 2022 or later</b> (253 of 30–80 aa, 37 of 81–150 aa), none with a ≥ 30 % identity
+        homolog in PepFold's training data, scored against the <b>experimental</b> structure. Correct = TM-score ≥ 0.5 (same fold).</p>
+      <div class="ab-bars">
+        <div class="ab-bar"><span class="lab">ESMFold · 30–150 aa</span><span class="track"><i style="width:76%"></i></span><span class="val">220 / 290 · 76 %</span></div>
+        <div class="ab-bar"><span class="lab">PepFold · 81–150 aa</span><span class="track"><i class="mf" style="width:73%"></i></span><span class="val">27 / 37 · 73 %</span></div>
+        <div class="ab-bar"><span class="lab">PepFold · 151–256 aa</span><span class="track"><i class="mf" style="width:64%"></i></span><span class="val">38 / 59 · 64 %</span></div>
+        <div class="ab-bar"><span class="lab">PepFold · 30–150 aa</span><span class="track"><i class="mf" style="width:62%"></i></span><span class="val">180 / 290 · 62 %</span></div>
+        <div class="ab-bar"><span class="lab">PepFold · 30–80 aa</span><span class="track"><i class="mf" style="width:60%"></i></span><span class="val">153 / 253 · 60 %</span></div>
+        <div class="ab-bar dim"><span class="lab">Genuinely new folds</span><span class="track"><i class="mf" style="width:7%"></i></span><span class="val">3 / 42 · 7 % (ESMFold 4 / 42)</span></div>
+      </div>
+      <p class="ab-p muted">Exact AlphaFold DB matches are shown when available but are not scored here: those models may have been trained on the
+        test proteins. “Genuinely new folds” = no training structure with TM ≥ 0.5; both methods mostly fail there, so check the pLDDT colours.</p>
+    </div>
+
+    <div class="ab-two">
+      <div class="card ab-card">
+        <h3>Reading the confidence colours</h3>
+        <div class="ab-plddt">
+          <span><i style="background:#0053d6"></i><b>&gt; 90</b> very high</span><span><i style="background:#65cbf3"></i><b>70–90</b> confident</span>
+          <span><i style="background:#ffdb13"></i><b>50–70</b> low</span><span><i style="background:#ff7d45"></i><b>&lt; 50</b> very low</span>
+        </div>
+        <p class="ab-p"><b>pLDDT</b> (0–100) is the model's own estimate of local accuracy per residue, the same scale AlphaFold uses. PepFold's pLDDT
+          tracks its true accuracy closely (Pearson r = 0.94 between mean pLDDT and true lDDT on 100 unseen test chains). <b>pTM</b> ≥ 0.5 suggests the overall fold is right. PepFold has no trained
+          PAE head; its PAE map is estimated from the spread of its five sampled models.</p>
+      </div>
+      <div class="card ab-card">
+        <h3>What it can and cannot do</h3>
+        <ul class="ab-list">
+          <li class="ok">Single protein chains, 10–1000 residues (tested 30–256)</li>
+          <li class="ok">Backbone atoms N, Cα, C, O with per-residue pLDDT</li>
+          <li class="ok">Comparison, validation and uncertainty for every job</li>
+          <li class="no">Side chains (template-built for display only), ligands, DNA/RNA</li>
+          <li class="no">Complexes of several chains</li>
+          <li class="no">Reliable predictions for folds unlike anything in the PDB</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 class="ab-h">Under the hood</h2>
+    <div class="ab-two">
+      <div class="card ab-card">
+        <h3>Architecture</h3>
+        <table class="val-table">
+          <tbody>
+            <tr><td>Inputs</td><td>sequence one-hot + ESM-2 650M embeddings (1280-d) and 16 attention-derived pair channels</td></tr>
+            <tr><td>Evoformer</td><td>4 blocks · MSA row/column attention · outer-product mean · triangle multiplication + attention · c<sub>m</sub> = c<sub>z</sub> = 64</td></tr>
+            <tr><td>Structure module</td><td>8 weight-shared Invariant Point Attention layers · backbone frame updates</td></tr>
+            <tr><td>Heads</td><td>pLDDT (50 bins), distogram (64 bins), masked-MSA</td></tr>
+            <tr><td>Losses</td><td>FAPE (+ auxiliary), distogram, masked-MSA, pLDDT — as in AlphaFold 2</td></tr>
+            <tr><td>Size</td><td>1.32 M parameters · 6 MB as ONNX</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card ab-card">
+        <h3>Training</h3>
+        <ol class="ab-timeline">
+          <li><b>General pre-training</b> — 4,000 PDB chains (40–256 aa, released before 2021), 11,000 steps, ~23 h on an 8 GB Apple M2.</li>
+          <li><b>Small-protein fine-tune</b> — 2,276 chains of 30–80 aa (X-ray + NMR) plus 979 general chains, 35,000 steps, ~19 h.</li>
+          <li><b>ESM-2 650M upgrade</b> — 6,162 chains, best validation lDDT-Cα 0.713 at step 12,000. This is the model the site runs.</li>
+          <li><b>Bigger model (in progress)</b> — 12 Evoformer blocks, ~12 M parameters, 30–256 aa, on free Kaggle GPUs.</li>
+        </ol>
+        <p class="ab-p muted">Data: RCSB PDB structures, one chain per 30 % sequence-identity cluster; test chains released 2022+ with no training homolog.</p>
+      </div>
+    </div>
+
+    <div class="card ab-card">
+      <h3>How it runs in your browser</h3>
+      <div class="ab-tech">
+        <div><b>ONNX Runtime Web</b><span>runs ESM-2 and PepFold with WebAssembly (multi-threaded) and WebGPU where available</span></div>
+        <div><b>Cache Storage</b><span>keeps the ~720 MB of model files after the first visit</span></div>
+        <div><b>IndexedDB</b><span>stores your jobs and account in this browser only</span></div>
+        <div><b>Mol* &amp; 3Dmol.js</b><span>interactive 3D viewers (cartoon, surface, residues)</span></div>
+        <div><b>Hugging Face</b><span>hosts the static site and the model files for free</span></div>
+      </div>
+      <p class="ab-p" id="aboutModel">Loading model details…</p>
+    </div>
+
+    <div class="card ab-card ab-credits">
+      <h3>Credits &amp; licences</h3>
+      <p class="ab-p">Architecture after <b>AlphaFold 2</b> (Jumper et al., <i>Nature</i> 2021). Protein language model <b>ESM-2</b> and <b>ESMFold</b>
+        (Lin et al., <i>Science</i> 2023; MIT). Reference structures from the <b>AlphaFold Protein Structure Database</b> (EMBL-EBI / Google DeepMind,
+        CC BY 4.0) and the <b>ESM Metagenomic Atlas</b>. Experimental structures from the <b>RCSB Protein Data Bank</b>. Viewers: <b>Mol*</b> and
+        <b>3Dmol.js</b>. Design tool: <b>ProteinMPNN</b> (MIT). PepFold is an educational / research project and is not affiliated with Google DeepMind,
+        EMBL-EBI or Meta.</p>
+    </div>
+  </section>
+</template>
+
+<script src="/static/app.js?v=1795605253"></script>
+<script src="/static/analysis.js?v=1795605253"></script>
+</body>
+</html>

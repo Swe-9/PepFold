@@ -1,0 +1,344 @@
+<!doctype html>
+<!-- Mol* viewer (the viewer used by AlphaFold Server / AlphaFold DB), embedded in an iframe by the result page.
+
+Query:  ?job=<id>&model=<ref|mf0>&color=<theme>&repr=<preset>&motion=<off|spin|rock>   or   ?job=<id>&overlay=<i>
+Mol* computes DSSP itself, so helices are drawn as ribbons and strands as arrows pointing N->C.
+
+Interaction (AlphaFold-DB-like): hover shows an exact label (residue, atom, element, backbone/side-chain group,
+secondary structure, pLDDT); click focuses the residue: camera zooms in and the residue plus its neighbours within
+5 Å are shown as ball-and-stick with their bonds. Mol*'s own sequence/controls panels never open.
+
+Parent -> frame postMessage({ mf: cmd }):
+  style {repr}  color {theme}  highlight {resi:[..]}  focus {resi}  hover {resi|null}  motion {mode, speed}
+  bg {color}  reset  screenshot {tag}
+Frame -> parent: {mfReady}, {mfHover: info|null}, {mfClick: info}, {mfScreenshot, tag}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/static/vendor/molstar.css">
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; font-family: Inter, system-ui, sans-serif; }
+  #app { position: absolute; inset: 0; }
+  /* never show Mol*'s own sequence / log / left panels or its hover box (we draw our own label) */
+  .msp-plugin .msp-layout-top, .msp-plugin .msp-layout-bottom, .msp-plugin .msp-layout-left,
+  .msp-plugin .msp-layout-right, .msp-plugin .msp-highlight-info, .msp-plugin .msp-highlight-toast-wrapper,
+  .msp-plugin .msp-toast-container, .msp-plugin .msp-highlight-markdown-row, .msp-plugin .msp-highlight-simple-row,
+  .msp-plugin .msp-viewport-top-left-controls, .msp-plugin .msp-overlay-tasks, .msp-plugin .msp-background-tasks,
+  .msp-plugin .msp-task-state, .msp-plugin .msp-log, .msp-plugin .msp-log-wrap, .msp-plugin .msp-layout-region.msp-layout-bottom,
+  .msp-hover-box-wrapper, .msp-hover-box-body, .msp-hover-box-spacer, .msp-plugin .msp-hover-box-wrapper { display: none !important; }
+  .msp-plugin .msp-layout-main { inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; }
+  .msp-plugin .msp-layout-standard { border: 0 !important; }
+  /* viewport buttons readable on any background */
+  .msp-plugin .msp-viewport-controls-buttons .msp-btn { background: rgba(255,255,255,.92) !important; color: #10201d !important;
+    border: 1px solid #d5e0dc !important; border-radius: 6px !important; }
+  .msp-plugin .msp-viewport-controls-buttons .msp-btn:hover { background: #fff !important; }
+  .msp-plugin .msp-viewport-controls-buttons .msp-btn svg { fill: #10201d !important; }
+  #label { position: absolute; left: 10px; top: 10px; z-index: 10; max-width: 70%; pointer-events: none;
+    background: rgba(32,33,36,.92); color: #fff; font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  #label b { font-weight: 600; } #label .sub { color: #c7d4d0; }
+  #label[hidden] { display: none; }
+  #focusbar { position: absolute; left: 10px; bottom: 10px; z-index: 10; display: flex; gap: 6px; align-items: center;
+    background: rgba(255,255,255,.95); border: 1px solid #d5e0dc; border-radius: 18px; padding: 4px 6px 4px 12px; font-size: 12px; color: #10201d; }
+  #focusbar[hidden] { display: none; }
+  #focusbar button { border: 0; background: #e4f7f2; color: #0f766e; border-radius: 14px; padding: 4px 10px; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="label" hidden></div>
+<div id="focusbar" hidden><span id="focusText"></span><button id="unfocus">Clear focus</button></div>
+<script src="/static/vendor/molstar.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const job = await (await fetch(`/api/jobs/${q.get("job")}`)).json();
+  const strip = (t) => t.split("\n").filter((l) => /^(ATOM|HETATM|TER|END|MODEL|ENDMDL)/.test(l)).join("\n");
+  const viewer = await molstar.Viewer.create("app", {
+    layoutIsExpanded: false, layoutShowControls: false, layoutShowSequence: false, layoutShowLog: false,
+    layoutShowLeftPanel: false, collapseLeftPanel: true, collapseRightPanel: true, layoutShowRemoteState: false,
+    viewportShowExpand: false, viewportShowSelectionMode: false, viewportShowAnimation: false,
+    viewportShowControls: false, viewportShowSettings: true,
+    pdbProvider: "rcsb", emdbProvider: "rcsb",
+  });
+  const plugin = viewer.plugin;
+  window.__plugin = plugin;
+  // keep Mol*'s panels closed even if a behaviour tries to open them
+  const keepCollapsed = () => {
+    const st = plugin.layout.state;
+    if (st.showControls || st.isExpanded) plugin.layout.setProps({ showControls: false, isExpanded: false });
+  };
+  plugin.layout.events.updated.subscribe(keepCollapsed);
+
+  // Click-focus shows the clicked residue's bonds (ball-and-stick) plus only its direct contacts within 4 Å
+  // as thin faded sticks, and non-covalent interactions (H-bonds) as dashes. Hover only highlights one residue.
+  try {
+    const FOCUS = plugin.state.behaviors.cells && [...plugin.state.behaviors.cells.values()]
+      .find((c) => c.transform && c.transform.transformer && /focus-representation/.test(c.transform.transformer.id || ""));
+    await plugin.state.updateBehavior(FOCUS ? FOCUS.transform.transformer : null, (p) => {
+      p.expandRadius = 4;
+      p.components = ["target", "surroundings", "interactions"];
+      p.excludeTargetFromSurroundings = true;
+      if (p.targetParams && p.targetParams.type && p.targetParams.type.params) p.targetParams.type.params.sizeFactor = 0.3;
+      if (p.surroundingsParams && p.surroundingsParams.type && p.surroundingsParams.type.params) {
+        p.surroundingsParams.type.params.sizeFactor = 0.1;
+        p.surroundingsParams.type.params.alpha = 0.45;
+      }
+    });
+  } catch (e) { console.warn("focus behaviour tweak skipped", e); }
+  try {
+    for (const c of plugin.state.behaviors.cells.values()) {
+      const id = c.transform && c.transform.transformer && c.transform.transformer.id || "";
+      if (/highlight-loci|default-loci-labels|select-loci/.test(id) && /label/.test(id)) {
+        await plugin.state.updateBehavior(c.transform.transformer, (p) => { if ("labels" in p) p.labels = false; });
+      }
+    }
+  } catch (e) {}
+  // hover/selection granularity = one residue (never the whole chain)
+  try { plugin.managers.interactivity.setProps({ granularity: "residue" }); } catch {}
+
+  const ov = q.get("overlay");
+  let colorTheme = q.get("color") || "plddt-confidence";
+  let repr = q.get("repr") || "cartoon";
+  const key = q.get("model") || (job.reference ? "ref" : "mf0");
+  const isMini = ov === null && key !== "ref";
+  let fullAtom = false;
+
+  if (ov !== null && job.reference && job.analysis && job.analysis.comparison) {
+    await viewer.loadStructureFromData(strip(job.reference.pdb), "pdb", { dataLabel: "model" });
+    await viewer.loadStructureFromData(strip(job.analysis.comparison[+ov].superposed_pdb), "pdb", { dataLabel: "model" });
+  } else {
+    let pdb;
+    if (key === "ref" && job.reference) pdb = job.reference.pdb;
+    else {
+      const i = +(key.replace("mf", "") || 0);
+      pdb = job.models && job.models[i] ? job.models[i].pdb : job.pdb;
+    }
+    // Residue / surface views and click-to-focus need side chains. PepFold predicts the backbone only, so use a
+    // model with side chains rebuilt from ideal templates (PDBFixer). The reference already has all atoms.
+    if (isMini) {
+      const r = await fetch(`/api/jobs/${job.id}/fullatom?model=${key}`);
+      if (r.ok) { pdb = await r.text(); fullAtom = true; }
+    }
+    await viewer.loadStructureFromData(strip(pdb), "pdb", { dataLabel: "model" });
+  }
+
+  const structures = () => plugin.managers.structure.hierarchy.current.structures;
+  const overlayColors = [0x9aa0a6, 0xd93025];
+  const PRESETS = {
+    "cartoon": [["cartoon", {}]],
+    "cartoon-sticks": [["cartoon", {}], ["ball-and-stick", { sizeFactor: 0.18 }]],
+    "cartoon-surface": [["cartoon", {}], ["molecular-surface", { alpha: 0.35 }]],
+    "backbone": [["backbone", {}]],
+    "putty": [["putty", {}]],
+    "ball-and-stick": [["ball-and-stick", {}]],
+    "spacefill": [["spacefill", {}]],
+    "molecular-surface": [["molecular-surface", {}]],
+    "gaussian-surface": [["gaussian-surface", {}]],
+  };
+
+  async function applyTheme() {
+    const ss = structures();
+    for (let s = 0; s < ss.length; s++) for (const comp of ss[s].components) {
+      if (ov !== null) await plugin.managers.structure.component.updateRepresentationsTheme([comp], { color: "uniform", colorParams: { value: overlayColors[s] } });
+      else await plugin.managers.structure.component.updateRepresentationsTheme([comp], { color: colorTheme });
+    }
+  }
+  async function applyRepr() {
+    const mgr = plugin.managers.structure.component;
+    const layers = PRESETS[repr] || PRESETS.cartoon;
+    for (const s of structures()) for (const comp of s.components) {
+      await mgr.removeRepresentations([comp]);
+      for (const [type, params] of layers) {
+        try { await mgr.addRepresentation([comp], type, params); } catch (e) { await mgr.addRepresentation([comp], type); }
+      }
+    }
+    await applyTheme();
+  }
+  function setMotion(mode, speed) {
+    const anim = mode === "spin" ? { name: "spin", params: { speed: speed ?? 0.6 } }
+      : mode === "rock" ? { name: "rock", params: { speed: speed ?? 0.3, angle: 15 } } : { name: "off", params: {} };
+    plugin.canvas3d?.setProps({ trackball: { animate: anim } });
+  }
+
+  // ---------------------------------------------------------------- residue loci
+  // Mol* OrderedSet: a sorted Int32Array of unit-element indices is a valid "sorted array" ordered set.
+  function lociFor(resi) {
+    const ss = structures();
+    if (!ss.length || !resi || !resi.length) return null;
+    const data = ss[ss.length - 1].cell.obj.data;
+    const set = new Set(resi), elements = [];
+    for (const unit of data.units) {
+      const h = unit.model.atomicHierarchy, idx = [];
+      for (let i = 0; i < unit.elements.length; i++) {
+        const rI = h.residueAtomSegments.index[unit.elements[i]];
+        if (set.has(h.residues.auth_seq_id.value(rI))) idx.push(i);
+      }
+      if (idx.length) elements.push({ unit, indices: Int32Array.from(idx) });
+    }
+    return elements.length ? { kind: "element-loci", structure: data, elements } : null;
+  }
+
+  // ---------------------------------------------------------------- exact hover label
+  const SS_NAMES = { helix: "\u03b1-helix", sheet: "\u03b2-strand", turn: "turn", coil: "coil / loop", none: "coil / loop" };
+  const BB = new Set(["N", "CA", "C", "O", "OXT"]);
+  const AA3 = { ALA: "Alanine", ARG: "Arginine", ASN: "Asparagine", ASP: "Aspartate", CYS: "Cysteine", GLN: "Glutamine",
+    GLU: "Glutamate", GLY: "Glycine", HIS: "Histidine", ILE: "Isoleucine", LEU: "Leucine", LYS: "Lysine", MET: "Methionine",
+    PHE: "Phenylalanine", PRO: "Proline", SER: "Serine", THR: "Threonine", TRP: "Tryptophan", TYR: "Tyrosine", VAL: "Valine" };
+  const ELEM = { C: "carbon", N: "nitrogen", O: "oxygen", S: "sulfur", H: "hydrogen" };
+  const CLASS = { ALA: "hydrophobic", VAL: "hydrophobic", LEU: "hydrophobic", ILE: "hydrophobic", MET: "hydrophobic", PHE: "aromatic",
+    TRP: "aromatic", TYR: "aromatic", GLY: "special (flexible)", PRO: "special (rigid)", SER: "polar", THR: "polar", ASN: "polar",
+    GLN: "polar", CYS: "polar (thiol)", HIS: "positive / aromatic", LYS: "positive", ARG: "positive", ASP: "negative", GLU: "negative" };
+  // DSSP from the server for this structure (exact per-residue assignment, same as the 2D track)
+  const ssTrack = (() => {
+    const src = ov !== null ? null : (key === "ref" ? (job.reference && job.reference.pdb) : (job.models && job.models[+(key.replace("mf", "") || 0)] || {}).pdb);
+    const arr = {};
+    (src || "").split("\n").forEach((l) => {
+      if (l.startsWith("HELIX ")) for (let i = +l.slice(21, 25); i <= +l.slice(33, 37); i++) arr[i] = "helix";
+      if (l.startsWith("SHEET ")) for (let i = +l.slice(22, 26); i <= +l.slice(33, 37); i++) arr[i] = "sheet";
+    });
+    return arr;
+  })();
+  const _f64 = new Float64Array(1), _i32 = new Int32Array(_f64.buffer);
+  function firstOfInterval(t) { _f64[0] = t; return _i32[0]; }
+  function infoFromLoci(loci) {
+    try {
+      // Only label a single picked atom/residue. Structure-, model- or data-level loci (hovering empty space or
+      // the whole object) are ignored, otherwise the label would show the structure's text/name.
+      if (!loci || loci.kind !== "element-loci" || !loci.elements || loci.elements.length !== 1) return null;
+      const e = loci.elements[0], unit = e.unit;
+      if (!unit || !unit.model || !unit.model.atomicHierarchy) return null;
+      // Mol* OrderedSet: either a sorted Int32Array, or an Interval packed as two int32 in one float64 (start = low word).
+      const ix = typeof e.indices === "number" ? firstOfInterval(e.indices) : (e.indices && e.indices.length ? e.indices[0] : -1);
+      if (!Number.isInteger(ix) || ix < 0 || ix >= unit.elements.length) return null;
+      const eI = unit.elements[ix];
+      const h = unit.model.atomicHierarchy, rI = h.residueAtomSegments.index[eI];
+      const resn = h.atoms.label_comp_id.value(eI), resi = h.residues.auth_seq_id.value(rI);
+      const atom = h.atoms.label_atom_id.value(eI), elem = h.atoms.type_symbol.value(eI);
+      const chain = h.chains.auth_asym_id.value(h.chainAtomSegments.index[eI]);
+      const b = unit.model.atomicConformation.B_iso_or_equiv.value(eI);
+      if (!AA3[resn] || !Number.isFinite(resi) || String(atom).length > 4) return null;  // sanity: real residue + atom name
+      return { resi, resn, name: AA3[resn] || resn, cls: CLASS[resn] || "", atom, elem, element: ELEM[elem] || elem,
+        group: BB.has(atom) ? "backbone" : "side chain", chain, ss: ssTrack[resi] || "coil", plddt: b };
+    } catch (err) { return null; }
+  }
+  const labelEl = document.getElementById("label");
+  function showLabel(r) {
+    if (!r) { labelEl.hidden = true; return; }
+    const conf = r.plddt > 90 ? "very high" : r.plddt > 70 ? "confident" : r.plddt > 50 ? "low" : "very low";
+    const rebuilt = fullAtom && r.group === "side chain" ? " <span class='sub'>(template-built)</span>" : "";
+    labelEl.innerHTML = `<b>${r.name} ${r.resi}</b> <span class="sub">(${r.resn}, chain ${r.chain}) \u00b7 ${r.cls}</span><br>` +
+      `Atom <b>${r.atom}</b> \u00b7 ${r.element} \u00b7 ${r.group}${rebuilt}<br>` +
+      `${SS_NAMES[r.ss] || r.ss} \u00b7 pLDDT ${r.plddt.toFixed(1)} (${conf})`;
+    labelEl.hidden = false;
+  }
+
+  // ---------------------------------------------------------------- hover / click
+  plugin.behaviors.interaction.hover.subscribe((ev) => {
+    const r = infoFromLoci(ev.current && ev.current.loci);
+    showLabel(r);
+    window.parent.postMessage({ mfHover: r ? { resi: r.resi, resn: r.resn } : null }, "*");
+  });
+  plugin.behaviors.interaction.click.subscribe((ev) => {
+    const r = infoFromLoci(ev.current && ev.current.loci);
+    setTimeout(keepCollapsed, 0);
+    if (r) { focusResidue(r.resi, r); window.parent.postMessage({ mfClick: { resi: r.resi, resn: r.resn } }, "*"); }
+  });
+
+  // Focus = zoom camera onto the residue, show it and its 5 Å neighbourhood as ball-and-stick with bonds.
+  function focusResidue(resi, info) {
+    const loci = lociFor([resi]);
+    if (!loci) return;
+    try { plugin.managers.structure.focus.setFromLoci(loci); } catch (e) { console.warn(e); }
+    try { plugin.managers.camera.focusLoci(loci, { durationMs: 300, extraRadius: 4 }); } catch (e) {}
+    const nm = (info && info.name) || AA3[{ A: "ALA", R: "ARG", N: "ASN", D: "ASP", C: "CYS", Q: "GLN", E: "GLU", G: "GLY", H: "HIS", I: "ILE",
+      L: "LEU", K: "LYS", M: "MET", F: "PHE", P: "PRO", S: "SER", T: "THR", W: "TRP", Y: "TYR", V: "VAL" }[job.sequence[resi - 1]]] || "";
+    document.getElementById("focusText").textContent = `Focused on ${nm} ${resi} \u2014 bonds shown for it and residues within 5 \u00c5`;
+    document.getElementById("focusbar").hidden = false;
+    setTimeout(keepCollapsed, 0);
+  }
+  function clearFocus() {
+    try { plugin.managers.structure.focus.clear(); } catch {}
+    plugin.managers.interactivity.lociSelects.deselectAll();
+    plugin.managers.camera.reset();
+    document.getElementById("focusbar").hidden = true;
+  }
+  document.getElementById("unfocus").onclick = () => { clearFocus(); window.parent.postMessage({ mfUnfocus: true }, "*"); };
+
+  function highlight(resi) {
+    plugin.managers.interactivity.lociSelects.deselectAll();
+    if (!resi || !resi.length) { clearFocus(); return; }
+    if (resi.length === 1) { focusResidue(resi[0]); return; }
+    const loci = lociFor(resi);
+    if (!loci) return;
+    try { plugin.managers.structure.focus.clear(); } catch {}
+    plugin.managers.interactivity.lociSelects.select({ loci });
+    plugin.managers.camera.focusLoci(loci, { durationMs: 300 });
+    document.getElementById("focusText").textContent = `Selected ${resi.length} residues (${resi[0]}\u2013${resi[resi.length - 1]})`;
+    document.getElementById("focusbar").hidden = false;
+  }
+  function hover(resi) {
+    try {
+      plugin.managers.interactivity.lociHighlights.clearHighlights();
+      const loci = resi ? lociFor([resi]) : null;
+      if (loci) plugin.managers.interactivity.lociHighlights.highlightOnly({ loci });
+    } catch {}
+  }
+
+  // ---------------------------------------------------------------- screenshot (retry until non-blank)
+  async function snapshot() {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      plugin.canvas3d?.requestDraw(true);
+      await new Promise((r) => setTimeout(r, 250));
+      const url = await plugin.helpers.viewportScreenshot.getImageDataUri();
+      const ok = await new Promise((res) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+          const g = c.getContext("2d"); g.drawImage(img, 0, 0, 64, 64);
+          const d = g.getImageData(0, 0, 64, 64).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 30) n++;
+          res(n > 40);
+        };
+        img.onerror = () => res(false);
+        img.src = url;
+      });
+      if (ok) return url;
+    }
+    return null;
+  }
+
+  window.addEventListener("message", async (ev) => {
+    const m = ev.data || {};
+    if (!m.mf) return;
+    if (m.mf === "style") { repr = m.repr; await applyRepr(); }
+    else if (m.mf === "color") { colorTheme = m.theme; await applyTheme(); }
+    else if (m.mf === "highlight") highlight(m.resi || []);
+    else if (m.mf === "focus") focusResidue(m.resi);
+    else if (m.mf === "hover") hover(m.resi);
+    else if (m.mf === "spin") setMotion(m.on ? "spin" : "off");
+    else if (m.mf === "motion") setMotion(m.mode, m.speed);
+    else if (m.mf === "bg") {
+      plugin.canvas3d?.setProps({ renderer: { backgroundColor: m.color } });
+      document.body.style.background = "#" + m.color.toString(16).padStart(6, "0");
+    }
+    else if (m.mf === "reset") clearFocus();
+    else if (m.mf === "screenshot") {
+      const url = await snapshot();
+      if (url) window.parent.postMessage({ mfScreenshot: url, tag: m.tag }, "*");
+    }
+  });
+
+  if (repr !== "cartoon") await applyRepr(); else await applyTheme();
+  plugin.canvas3d?.setProps({ renderer: { backgroundColor: 0xffffff } });
+  if (q.get("motion")) setMotion(q.get("motion"));
+  keepCollapsed();
+  document.body.dataset.ready = "1";
+  window.parent.postMessage({ mfReady: true }, "*");
+})().catch((e) => { document.body.dataset.error = String(e); console.error(e); });
+</script>
+</body>
+</html>

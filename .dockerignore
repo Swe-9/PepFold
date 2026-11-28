@@ -1,0 +1,13 @@
+.git
+.venv
+data
+logs
+docs
+reports/pdb_*
+runs/*
+!runs/tiny/best.pt
+!runs/small650/best.pt
+web/users.json
+web/sessions.json
+**/__pycache__
+*.log

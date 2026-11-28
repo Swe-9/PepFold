@@ -1,0 +1,15 @@
+# PepFold server + training (Python 3.11). Versions are the ones this project was developed and tested with.
+torch==2.15.0
+numpy==2.4.6
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+requests==2.34.2
+fair-esm==2.0.0
+einops==0.8.2
+tmtools==0.3.0
+pydssp==0.9.2
+gemmi==0.7.5
+matplotlib==3.11.2
+openmm==8.6.1
+pdbfixer==1.12.0

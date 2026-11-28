@@ -1,0 +1,1275 @@
+{
+ "threshold": 0.5,
+ "n_train": 9263,
+ "per_target": {
+  "9F1F_1": {
+   "best_tm": 0.6547,
+   "best_train": "2Z44_1"
+  },
+  "7WJT_1": {
+   "best_tm": 0.95,
+   "best_train": "6OBI_1"
+  },
+  "9EQO_1": {
+   "best_tm": 0.5533,
+   "best_train": "2HJE_1"
+  },
+  "8D07_1": {
+   "best_tm": 0.6574,
+   "best_train": "2PVQ_1"
+  },
+  "8HEL_1": {
+   "best_tm": 0.5873,
+   "best_train": "3CS1_1"
+  },
+  "8WXS_1": {
+   "best_tm": 0.8071,
+   "best_train": "2LH9_1"
+  },
+  "9VYB_1": {
+   "best_tm": 0.6421,
+   "best_train": "2MRN_1"
+  },
+  "7TH0_1": {
+   "best_tm": 0.7991,
+   "best_train": "3G1C_1"
+  },
+  "7LX4_1": {
+   "best_tm": 0.5862,
+   "best_train": "2FSR_1"
+  },
+  "8S9Y_1": {
+   "best_tm": 0.4121,
+   "best_train": "3KV0_1"
+  },
+  "8C5J_1": {
+   "best_tm": 0.4185,
+   "best_train": "2PVQ_1"
+  },
+  "8SVB_1": {
+   "best_tm": 0.4007,
+   "best_train": "4Q0F_1"
+  },
+  "9LYS_1": {
+   "best_tm": 0.79,
+   "best_train": "1SUM_1"
+  },
+  "8AXO_1": {
+   "best_tm": 0.8196,
+   "best_train": "4RAJ_1"
+  },
+  "8ES1_1": {
+   "best_tm": 0.7658,
+   "best_train": "3WFV_1"
+  },
+  "9SLR_1": {
+   "best_tm": 0.4691,
+   "best_train": "2DXA_1"
+  },
+  "8YBC_1": {
+   "best_tm": 0.8837,
+   "best_train": "6VZF_1"
+  },
+  "7WJ0_1": {
+   "best_tm": 0.7094,
+   "best_train": "5YTP_1"
+  },
+  "8D03_1": {
+   "best_tm": 0.5964,
+   "best_train": "3LWJ_1"
+  },
+  "8BVC_1": {
+   "best_tm": 0.6713,
+   "best_train": "1AMX_1"
+  },
+  "8VVA_1": {
+   "best_tm": 0.6748,
+   "best_train": "2D5M_1"
+  },
+  "9ECM_1": {
+   "best_tm": 0.6773,
+   "best_train": "2K1A_1"
+  },
+  "9P2Q_1": {
+   "best_tm": 0.5084,
+   "best_train": "4XP8_1"
+  },
+  "8H0G_1": {
+   "best_tm": 0.7545,
+   "best_train": "5NG4_1"
+  },
+  "9JGG_1": {
+   "best_tm": 0.6434,
+   "best_train": "1IMT_1"
+  },
+  "8BWB_1": {
+   "best_tm": 0.5193,
+   "best_train": "2KNI_1"
+  },
+  "7LDF_1": {
+   "best_tm": 0.6753,
+   "best_train": "2A4V_1"
+  },
+  "9LX1_1": {
+   "best_tm": 0.6375,
+   "best_train": "6H49_1"
+  },
+  "9J1R_1": {
+   "best_tm": 0.8174,
+   "best_train": "6HG7_1"
+  },
+  "7SOH_1": {
+   "best_tm": 0.995,
+   "best_train": "6ATW_1"
+  },
+  "9AYN_1": {
+   "best_tm": 0.6547,
+   "best_train": "1CTF_1"
+  },
+  "7SKO_1": {
+   "best_tm": 0.7471,
+   "best_train": "3SD2_1"
+  },
+  "8QXI_1": {
+   "best_tm": 0.4911,
+   "best_train": "2FRY_1"
+  },
+  "7YWQ_1": {
+   "best_tm": 0.5957,
+   "best_train": "5YGH_1"
+  },
+  "9TLR_1": {
+   "best_tm": 0.8935,
+   "best_train": "1FIO_1"
+  },
+  "9AXB_1": {
+   "best_tm": 0.5677,
+   "best_train": "1WUB_1"
+  },
+  "7YRX_1": {
+   "best_tm": 0.4877,
+   "best_train": "2W0G_1"
+  },
+  "8G0X_1": {
+   "best_tm": 0.7615,
+   "best_train": "3LPH_1"
+  },
+  "9U9N_1": {
+   "best_tm": 0.7065,
+   "best_train": "2L03_1"
+  },
+  "8CMP_1": {
+   "best_tm": 0.7875,
+   "best_train": "1A7W_1"
+  },
+  "7XNJ_1": {
+   "best_tm": 0.7773,
+   "best_train": "5VTL_1"
+  },
+  "7ZJY_1": {
+   "best_tm": 0.5959,
+   "best_train": "4A4Y_1"
+  },
+  "9V4L_1": {
+   "best_tm": 0.8172,
+   "best_train": "2CJ7_1"
+  },
+  "9KFS_1": {
+   "best_tm": 0.39,
+   "best_train": "5X5J_1"
+  },
+  "7UR8_1": {
+   "best_tm": 0.6789,
+   "best_train": "1H9J_1"
+  },
+  "9PTQ_1": {
+   "best_tm": 0.6666,
+   "best_train": "4KDD_1"
+  },
+  "7LMX_1": {
+   "best_tm": 0.7424,
+   "best_train": "6MM2_1"
+  },
+  "9VT3_1": {
+   "best_tm": 0.6551,
+   "best_train": "3OP9_1"
+  },
+  "8OSQ_1": {
+   "best_tm": 0.4218,
+   "best_train": "4WQD_1"
+  },
+  "8DFZ_1": {
+   "best_tm": 0.5495,
+   "best_train": "2HSB_1"
+  },
+  "8A3G_1": {
+   "best_tm": 0.9578,
+   "best_train": "5CN0_1"
+  },
+  "8I3X_1": {
+   "best_tm": 0.7331,
+   "best_train": "2ECT_1"
+  },
+  "8R9T_1": {
+   "best_tm": 0.7284,
+   "best_train": "4RAJ_1"
+  },
+  "8WT5_1": {
+   "best_tm": 0.4964,
+   "best_train": "6EBU_1"
+  },
+  "8B2G_1": {
+   "best_tm": 0.6722,
+   "best_train": "2KRS_1"
+  },
+  "8ADA_1": {
+   "best_tm": 0.6142,
+   "best_train": "6W2Q_1"
+  },
+  "9XEA_1": {
+   "best_tm": 0.8623,
+   "best_train": "4KMC_1"
+  },
+  "8J9R_1": {
+   "best_tm": 0.5889,
+   "best_train": "5UM3_1"
+  },
+  "7PRE_1": {
+   "best_tm": 0.5008,
+   "best_train": "3TRC_1"
+  },
+  "8ES3_1": {
+   "best_tm": 0.7817,
+   "best_train": "3LPH_1"
+  },
+  "8ERZ_1": {
+   "best_tm": 0.7458,
+   "best_train": "6E8H_1"
+  },
+  "9VLI_1": {
+   "best_tm": 0.9144,
+   "best_train": "4AVM_1"
+  },
+  "8GJ9_1": {
+   "best_tm": 0.6855,
+   "best_train": "1Y88_1"
+  },
+  "9L2W_1": {
+   "best_tm": 0.6396,
+   "best_train": "3WFV_1"
+  },
+  "9KFR_1": {
+   "best_tm": 0.3617,
+   "best_train": "6F98_1"
+  },
+  "7UWY_1": {
+   "best_tm": 0.8116,
+   "best_train": "3HFO_1"
+  },
+  "8GXT_1": {
+   "best_tm": 0.5155,
+   "best_train": "4AB0_1"
+  },
+  "7U37_1": {
+   "best_tm": 0.5461,
+   "best_train": "2FBH_1"
+  },
+  "9Y13_1": {
+   "best_tm": 0.4495,
+   "best_train": "1C1K_1"
+  },
+  "9TLL_1": {
+   "best_tm": 0.9217,
+   "best_train": "5VJT_1"
+  },
+  "7E4J_1": {
+   "best_tm": 0.8018,
+   "best_train": "1MYL_1"
+  },
+  "7O6U_1": {
+   "best_tm": 0.5902,
+   "best_train": "4CII_1"
+  },
+  "9XUZ_1": {
+   "best_tm": 0.6686,
+   "best_train": "3FRR_1"
+  },
+  "9TZ4_1": {
+   "best_tm": 0.9017,
+   "best_train": "4W7Z_1"
+  },
+  "9UPS_1": {
+   "best_tm": 0.5297,
+   "best_train": "2FSR_1"
+  },
+  "47XU_1": {
+   "best_tm": 0.8554,
+   "best_train": "3PCV_1"
+  },
+  "8ORY_1": {
+   "best_tm": 0.7679,
+   "best_train": "4AVM_1"
+  },
+  "9JVC_1": {
+   "best_tm": 0.7626,
+   "best_train": "3ADG_1"
+  },
+  "8ZMO_1": {
+   "best_tm": 0.8965,
+   "best_train": "1WZB_1"
+  },
+  "7UG2_1": {
+   "best_tm": 0.9514,
+   "best_train": "6UCI_1"
+  },
+  "8QNJ_1": {
+   "best_tm": 0.6064,
+   "best_train": "5H9I_1"
+  },
+  "9GF4_1": {
+   "best_tm": 0.9189,
+   "best_train": "2Y44_1"
+  },
+  "9ZN4_1": {
+   "best_tm": 0.5815,
+   "best_train": "2OSE_1"
+  },
+  "7VIV_1": {
+   "best_tm": 0.7356,
+   "best_train": "3BZ6_1"
+  },
+  "9LNS_1": {
+   "best_tm": 0.8268,
+   "best_train": "5VTL_1"
+  },
+  "8UOS_1": {
+   "best_tm": 0.7925,
+   "best_train": "6W2W_1"
+  },
+  "7X1K_1": {
+   "best_tm": 0.8625,
+   "best_train": "4WT0_1"
+  },
+  "7Q1Q_1": {
+   "best_tm": 0.9519,
+   "best_train": "1FEW_1"
+  },
+  "8WOJ_1": {
+   "best_tm": 0.6544,
+   "best_train": "5YCE_1"
+  },
+  "8QNT_1": {
+   "best_tm": 0.5525,
+   "best_train": "2DG7_1"
+  },
+  "8SHM_1": {
+   "best_tm": 0.5849,
+   "best_train": "1B24_1"
+  },
+  "9DT0_1": {
+   "best_tm": 0.4945,
+   "best_train": "6SAL_1"
+  },
+  "7ZZV_1": {
+   "best_tm": 0.4443,
+   "best_train": "1T95_1"
+  },
+  "7UWZ_1": {
+   "best_tm": 0.6941,
+   "best_train": "2E5Q_1"
+  },
+  "9LVU_1": {
+   "best_tm": 0.7231,
+   "best_train": "6RJX_1"
+  },
+  "7UR7_1": {
+   "best_tm": 0.7206,
+   "best_train": "4JLI_1"
+  },
+  "9BF4_1": {
+   "best_tm": 0.5275,
+   "best_train": "1RPR_1"
+  },
+  "8WW1_1": {
+   "best_tm": 0.4434,
+   "best_train": "6CCR_1"
+  },
+  "7R6P_1": {
+   "best_tm": 0.6819,
+   "best_train": "4TGF_1"
+  },
+  "8BCS_1": {
+   "best_tm": 0.8544,
+   "best_train": "3N27_1"
+  },
+  "9SGV_1": {
+   "best_tm": 0.8466,
+   "best_train": "2VXZ_1"
+  },
+  "8PWT_1": {
+   "best_tm": 0.4509,
+   "best_train": "5KMW_1"
+  },
+  "8D09_1": {
+   "best_tm": 0.8081,
+   "best_train": "3ONJ_1"
+  },
+  "9OVI_1": {
+   "best_tm": 0.7997,
+   "best_train": "2KT8_1"
+  },
+  "8F2F_1": {
+   "best_tm": 0.5934,
+   "best_train": "2N1N_1"
+  },
+  "8RHM_1": {
+   "best_tm": 0.8066,
+   "best_train": "4NEO_1"
+  },
+  "45JF_1": {
+   "best_tm": 0.6338,
+   "best_train": "2KNI_1"
+  },
+  "9M1Y_1": {
+   "best_tm": 0.3746,
+   "best_train": "2FBQ_1"
+  },
+  "9DTE_1": {
+   "best_tm": 0.718,
+   "best_train": "5CWI_1"
+  },
+  "8UPB_1": {
+   "best_tm": 0.7692,
+   "best_train": "5OJ8_1"
+  },
+  "8ES2_1": {
+   "best_tm": 0.7597,
+   "best_train": "3OKQ_1"
+  },
+  "8HJJ_1": {
+   "best_tm": 0.5609,
+   "best_train": "3TVK_1"
+  },
+  "9GI8_1": {
+   "best_tm": 0.4154,
+   "best_train": "6Y22_1"
+  },
+  "31CW_1": {
+   "best_tm": 0.6154,
+   "best_train": "2MN1_1"
+  },
+  "22BN_1": {
+   "best_tm": 0.5025,
+   "best_train": "2COT_1"
+  },
+  "21XG_1": {
+   "best_tm": 0.4435,
+   "best_train": "1VCT_1"
+  },
+  "9R53_1": {
+   "best_tm": 0.7404,
+   "best_train": "1L3K_1"
+  },
+  "9GF3_1": {
+   "best_tm": 0.9416,
+   "best_train": "3NA7_1"
+  },
+  "8UNG_1": {
+   "best_tm": 0.5674,
+   "best_train": "5EPE_1"
+  },
+  "7WWR_1": {
+   "best_tm": 0.7243,
+   "best_train": "6HG7_1"
+  },
+  "9NVH_1": {
+   "best_tm": 0.5498,
+   "best_train": "5T4R_1"
+  },
+  "9LX2_1": {
+   "best_tm": 0.6114,
+   "best_train": "2MQK_1"
+  },
+  "7TH8_1": {
+   "best_tm": 0.4655,
+   "best_train": "3RX9_1"
+  },
+  "7ZRO_1": {
+   "best_tm": 0.4169,
+   "best_train": "2Z98_1"
+  },
+  "7LXQ_1": {
+   "best_tm": 0.7931,
+   "best_train": "6HG7_1"
+  },
+  "8ERY_1": {
+   "best_tm": 0.7481,
+   "best_train": "1AIL_1"
+  },
+  "8K4Y_1": {
+   "best_tm": 0.8443,
+   "best_train": "6HG7_1"
+  },
+  "8R6T_1": {
+   "best_tm": 0.4751,
+   "best_train": "5EDF_1"
+  },
+  "7QJF_1": {
+   "best_tm": 0.5981,
+   "best_train": "3IQL_1"
+  },
+  "8GSA_1": {
+   "best_tm": 0.8203,
+   "best_train": "2N57_1"
+  },
+  "8HWU_1": {
+   "best_tm": 0.6546,
+   "best_train": "1CCV_1"
+  },
+  "9BKS_1": {
+   "best_tm": 0.5667,
+   "best_train": "3DCZ_1"
+  },
+  "9J26_1": {
+   "best_tm": 0.7297,
+   "best_train": "6JEC_1"
+  },
+  "7NKV_1": {
+   "best_tm": 0.6639,
+   "best_train": "1Y9Q_1"
+  },
+  "8F36_1": {
+   "best_tm": 0.7651,
+   "best_train": "1HOM_1"
+  },
+  "8X0R_1": {
+   "best_tm": 0.7186,
+   "best_train": "5E5Q_1"
+  },
+  "9FJW_1": {
+   "best_tm": 0.5641,
+   "best_train": "5EL8_1"
+  },
+  "9EBE_1": {
+   "best_tm": 0.4814,
+   "best_train": "2MI5_1"
+  },
+  "8SEM_1": {
+   "best_tm": 0.6405,
+   "best_train": "2N6R_1"
+  },
+  "9MRF_1": {
+   "best_tm": 0.9307,
+   "best_train": "6HK8_1"
+  },
+  "9JM5_1": {
+   "best_tm": 0.783,
+   "best_train": "6FZZ_1"
+  },
+  "9F2C_1": {
+   "best_tm": 0.767,
+   "best_train": "6W4L_1"
+  },
+  "7T9X_1": {
+   "best_tm": 0.6294,
+   "best_train": "1RMD_1"
+  },
+  "9JM2_1": {
+   "best_tm": 0.779,
+   "best_train": "5CWI_1"
+  },
+  "8YZG_1": {
+   "best_tm": 0.7681,
+   "best_train": "3HS2_1"
+  },
+  "7MJ3_1": {
+   "best_tm": 0.5374,
+   "best_train": "5NAZ_1"
+  },
+  "8ARD_1": {
+   "best_tm": 0.9202,
+   "best_train": "5WST_1"
+  },
+  "8AP5_1": {
+   "best_tm": 0.4501,
+   "best_train": "4WT3_1"
+  },
+  "11TG_1": {
+   "best_tm": 0.7729,
+   "best_train": "6PSH_1"
+  },
+  "7YRW_1": {
+   "best_tm": 0.54,
+   "best_train": "1V2Z_1"
+  },
+  "8A9X_1": {
+   "best_tm": 0.7271,
+   "best_train": "5UVR_1"
+  },
+  "8GUC_1": {
+   "best_tm": 0.4337,
+   "best_train": "1NKL_1"
+  },
+  "8WW0_1": {
+   "best_tm": 0.6234,
+   "best_train": "3K63_1"
+  },
+  "9BLJ_1": {
+   "best_tm": 0.9409,
+   "best_train": "3RDY_1"
+  },
+  "8ZG9_1": {
+   "best_tm": 0.6725,
+   "best_train": "6WW4_1"
+  },
+  "8OYD_1": {
+   "best_tm": 0.7519,
+   "best_train": "6JGF_1"
+  },
+  "9UB0_1": {
+   "best_tm": 0.4854,
+   "best_train": "2RA9_1"
+  },
+  "8UTK_1": {
+   "best_tm": 0.7361,
+   "best_train": "5CWP_1"
+  },
+  "9XFN_1": {
+   "best_tm": 0.8364,
+   "best_train": "2N64_1"
+  },
+  "8VSW_1": {
+   "best_tm": 0.7242,
+   "best_train": "2LXY_1"
+  },
+  "8DJ4_1": {
+   "best_tm": 0.3996,
+   "best_train": "4EA9_1"
+  },
+  "8B7T_1": {
+   "best_tm": 0.5509,
+   "best_train": "3OST_1"
+  },
+  "7WE3_1": {
+   "best_tm": 0.3803,
+   "best_train": "5P9V_1"
+  },
+  "7UV1_1": {
+   "best_tm": 0.5679,
+   "best_train": "1GAK_1"
+  },
+  "9N2G_1": {
+   "best_tm": 0.5837,
+   "best_train": "3Q4O_1"
+  },
+  "7VU5_1": {
+   "best_tm": 0.6994,
+   "best_train": "5JEQ_1"
+  },
+  "9XOE_1": {
+   "best_tm": 0.7495,
+   "best_train": "5LVZ_1"
+  },
+  "9VCD_1": {
+   "best_tm": 0.4687,
+   "best_train": "6SSH_1"
+  },
+  "8VJ1_1": {
+   "best_tm": 0.5588,
+   "best_train": "3BZ6_1"
+  },
+  "7W8Z_1": {
+   "best_tm": 0.5388,
+   "best_train": "4RWU_1"
+  },
+  "7PC1_1": {
+   "best_tm": 0.6112,
+   "best_train": "3KEY_1"
+  },
+  "8ZMW_1": {
+   "best_tm": 0.7301,
+   "best_train": "6A0C_1"
+  },
+  "9KVR_1": {
+   "best_tm": 0.4497,
+   "best_train": "6CDA_1"
+  },
+  "9W4X_1": {
+   "best_tm": 0.529,
+   "best_train": "3A7L_1"
+  },
+  "8QTQ_1": {
+   "best_tm": 0.5593,
+   "best_train": "6HAH_1"
+  },
+  "7LXP_1": {
+   "best_tm": 0.8197,
+   "best_train": "1K6F_1"
+  },
+  "7R1L_1": {
+   "best_tm": 0.9321,
+   "best_train": "4B8V_1"
+  },
+  "8JVP_1": {
+   "best_tm": 0.6544,
+   "best_train": "2D9R_1"
+  },
+  "9TLN_1": {
+   "best_tm": 0.9097,
+   "best_train": "3NA7_1"
+  },
+  "7PQW_1": {
+   "best_tm": 0.513,
+   "best_train": "1CMF_1"
+  },
+  "8Q5B_1": {
+   "best_tm": 0.4925,
+   "best_train": "6BNM_1"
+  },
+  "8ES0_1": {
+   "best_tm": 0.7583,
+   "best_train": "3OKQ_1"
+  },
+  "7XL7_1": {
+   "best_tm": 0.6365,
+   "best_train": "6A2Q_1"
+  },
+  "7LVG_1": {
+   "best_tm": 0.6051,
+   "best_train": "1OSH_1"
+  },
+  "9J5F_1": {
+   "best_tm": 0.4441,
+   "best_train": "1C0V_1"
+  },
+  "7PLP_1": {
+   "best_tm": 0.4673,
+   "best_train": "2GEN_1"
+  },
+  "8AU0_1": {
+   "best_tm": 0.9695,
+   "best_train": "3UIA_1"
+  },
+  "8PU2_1": {
+   "best_tm": 0.5605,
+   "best_train": "5LW6_1"
+  },
+  "7S5K_1": {
+   "best_tm": 0.8623,
+   "best_train": "1FIO_1"
+  },
+  "9JM4_1": {
+   "best_tm": 0.7357,
+   "best_train": "2CJ7_1"
+  },
+  "9J23_1": {
+   "best_tm": 0.7994,
+   "best_train": "6HG7_1"
+  },
+  "8HJC_1": {
+   "best_tm": 0.6788,
+   "best_train": "1IMT_1"
+  },
+  "7T9R_1": {
+   "best_tm": 0.7943,
+   "best_train": "6CS9_1"
+  },
+  "35WA_1": {
+   "best_tm": 0.8697,
+   "best_train": "3RY0_1"
+  },
+  "30RF_1": {
+   "best_tm": 0.9486,
+   "best_train": "6EB9_1"
+  },
+  "7XV9_1": {
+   "best_tm": 0.7484,
+   "best_train": "2GDA_1"
+  },
+  "8AXR_1": {
+   "best_tm": 0.7656,
+   "best_train": "5UOU_1"
+  },
+  "8JVN_1": {
+   "best_tm": 0.6579,
+   "best_train": "2D9R_1"
+  },
+  "8P66_1": {
+   "best_tm": 0.5115,
+   "best_train": "2OLM_1"
+  },
+  "7LT7_1": {
+   "best_tm": 0.401,
+   "best_train": "3KEY_1"
+  },
+  "8OS0_1": {
+   "best_tm": 0.6276,
+   "best_train": "1A91_1"
+  },
+  "7UNX_1": {
+   "best_tm": 0.5626,
+   "best_train": "1N4N_1"
+  },
+  "8SED_1": {
+   "best_tm": 0.584,
+   "best_train": "2K72_1"
+  },
+  "9HRS_1": {
+   "best_tm": 0.8301,
+   "best_train": "6VD9_1"
+  },
+  "9BA1_1": {
+   "best_tm": 0.6509,
+   "best_train": "4WRI_1"
+  },
+  "9FDO_1": {
+   "best_tm": 0.472,
+   "best_train": "2KSW_1"
+  },
+  "8CHW_1": {
+   "best_tm": 0.6856,
+   "best_train": "5A4O_1"
+  },
+  "9OIL_1": {
+   "best_tm": 0.4946,
+   "best_train": "6PRH_1"
+  },
+  "7ZOK_1": {
+   "best_tm": 0.4572,
+   "best_train": "3FXH_1"
+  },
+  "9QT0_1": {
+   "best_tm": 0.7652,
+   "best_train": "1B6W_1"
+  },
+  "7Y62_1": {
+   "best_tm": 0.6882,
+   "best_train": "6FX5_1"
+  },
+  "37EI_1": {
+   "best_tm": 0.4889,
+   "best_train": "1IZM_1"
+  },
+  "7YHR_1": {
+   "best_tm": 0.6196,
+   "best_train": "2DWK_1"
+  },
+  "8SKX_1": {
+   "best_tm": 0.5471,
+   "best_train": "1KGS_1"
+  },
+  "7XI5_1": {
+   "best_tm": 0.7794,
+   "best_train": "2ICT_1"
+  },
+  "8XTN_1": {
+   "best_tm": 0.3962,
+   "best_train": "1A8O_1"
+  },
+  "7QAM_1": {
+   "best_tm": 0.6099,
+   "best_train": "1B4P_1"
+  },
+  "36LX_1": {
+   "best_tm": 0.7009,
+   "best_train": "5XJ5_1"
+  },
+  "8EY3_1": {
+   "best_tm": 0.4866,
+   "best_train": "6DQO_1"
+  },
+  "9LGS_1": {
+   "best_tm": 0.7413,
+   "best_train": "5YP8_1"
+  },
+  "9C7Z_1": {
+   "best_tm": 0.8308,
+   "best_train": "3NA7_1"
+  },
+  "9RV3_1": {
+   "best_tm": 0.5942,
+   "best_train": "2N6R_1"
+  },
+  "7S5B_1": {
+   "best_tm": 0.7153,
+   "best_train": "5CWP_1"
+  },
+  "8RP9_1": {
+   "best_tm": 0.5608,
+   "best_train": "4JZC_1"
+  },
+  "7SEK_1": {
+   "best_tm": 0.4637,
+   "best_train": "2ENZ_1"
+  },
+  "8ZMV_1": {
+   "best_tm": 0.7156,
+   "best_train": "4DMT_1"
+  },
+  "7QAL_1": {
+   "best_tm": 0.6081,
+   "best_train": "3QQA_1"
+  },
+  "8H0U_1": {
+   "best_tm": 0.7866,
+   "best_train": "3ETW_1"
+  },
+  "8D04_1": {
+   "best_tm": 0.6336,
+   "best_train": "5EWT_1"
+  },
+  "8JVZ_1": {
+   "best_tm": 0.7857,
+   "best_train": "6HQ9_1"
+  },
+  "8AMP_1": {
+   "best_tm": 0.8611,
+   "best_train": "1SIZ_1"
+  },
+  "8EZ6_1": {
+   "best_tm": 0.774,
+   "best_train": "2L15_1"
+  },
+  "8HHI_1": {
+   "best_tm": 0.6708,
+   "best_train": "4DMT_1"
+  },
+  "7LVF_1": {
+   "best_tm": 0.6539,
+   "best_train": "5D18_1"
+  },
+  "9SGJ_1": {
+   "best_tm": 0.7089,
+   "best_train": "4ZVF_1"
+  },
+  "8QNV_1": {
+   "best_tm": 0.4654,
+   "best_train": "1NKL_1"
+  },
+  "8PW2_1": {
+   "best_tm": 0.6222,
+   "best_train": "4YME_1"
+  },
+  "8SKD_1": {
+   "best_tm": 0.5545,
+   "best_train": "5UP1_1"
+  },
+  "8AHK_1": {
+   "best_tm": 0.5957,
+   "best_train": "2DCV_1"
+  },
+  "5SBJ_1": {
+   "best_tm": 0.7253,
+   "best_train": "1DX8_1"
+  },
+  "7TWD_1": {
+   "best_tm": 0.7786,
+   "best_train": "6PSH_1"
+  },
+  "8K4W_1": {
+   "best_tm": 0.8108,
+   "best_train": "6HG7_1"
+  },
+  "8G0Y_1": {
+   "best_tm": 0.755,
+   "best_train": "5LO2_1"
+  },
+  "8W2V_1": {
+   "best_tm": 0.4311,
+   "best_train": "2M4G_1"
+  },
+  "7T5U_1": {
+   "best_tm": 0.8373,
+   "best_train": "1R69_1"
+  },
+  "9W1V_1": {
+   "best_tm": 0.9852,
+   "best_train": "2PVX_1"
+  },
+  "9C90_1": {
+   "best_tm": 0.8057,
+   "best_train": "2OO2_1"
+  },
+  "9DE2_1": {
+   "best_tm": 0.5515,
+   "best_train": "2DAN_1"
+  },
+  "8P7G_1": {
+   "best_tm": 0.7959,
+   "best_train": "2DMQ_1"
+  },
+  "8EZT_1": {
+   "best_tm": 0.7528,
+   "best_train": "3QQ6_1"
+  },
+  "9LNT_1": {
+   "best_tm": 0.7831,
+   "best_train": "5LVZ_1"
+  },
+  "7VZ2_1": {
+   "best_tm": 0.6908,
+   "best_train": "3I8Z_1"
+  },
+  "8JVO_1": {
+   "best_tm": 0.6658,
+   "best_train": "2D9R_1"
+  }
+ },
+ "novel": [
+  "21XG_1",
+  "37EI_1",
+  "7LT7_1",
+  "7PLP_1",
+  "7SEK_1",
+  "7TH8_1",
+  "7WE3_1",
+  "7YRX_1",
+  "7ZOK_1",
+  "7ZRO_1",
+  "7ZZV_1",
+  "8AP5_1",
+  "8C5J_1",
+  "8DJ4_1",
+  "8EY3_1",
+  "8GUC_1",
+  "8OSQ_1",
+  "8PWT_1",
+  "8Q5B_1",
+  "8QNV_1",
+  "8QXI_1",
+  "8R6T_1",
+  "8S9Y_1",
+  "8SVB_1",
+  "8W2V_1",
+  "8WT5_1",
+  "8WW1_1",
+  "8XTN_1",
+  "9DT0_1",
+  "9EBE_1",
+  "9FDO_1",
+  "9GI8_1",
+  "9J5F_1",
+  "9KFR_1",
+  "9KFS_1",
+  "9KVR_1",
+  "9M1Y_1",
+  "9OIL_1",
+  "9SLR_1",
+  "9UB0_1",
+  "9VCD_1",
+  "9Y13_1"
+ ],
+ "redundant": [
+  "11TG_1",
+  "22BN_1",
+  "30RF_1",
+  "31CW_1",
+  "35WA_1",
+  "36LX_1",
+  "45JF_1",
+  "47XU_1",
+  "5SBJ_1",
+  "7E4J_1",
+  "7LDF_1",
+  "7LMX_1",
+  "7LVF_1",
+  "7LVG_1",
+  "7LX4_1",
+  "7LXP_1",
+  "7LXQ_1",
+  "7MJ3_1",
+  "7NKV_1",
+  "7O6U_1",
+  "7PC1_1",
+  "7PQW_1",
+  "7PRE_1",
+  "7Q1Q_1",
+  "7QAL_1",
+  "7QAM_1",
+  "7QJF_1",
+  "7R1L_1",
+  "7R6P_1",
+  "7S5B_1",
+  "7S5K_1",
+  "7SKO_1",
+  "7SOH_1",
+  "7T5U_1",
+  "7T9R_1",
+  "7T9X_1",
+  "7TH0_1",
+  "7TWD_1",
+  "7U37_1",
+  "7UG2_1",
+  "7UNX_1",
+  "7UR7_1",
+  "7UR8_1",
+  "7UV1_1",
+  "7UWY_1",
+  "7UWZ_1",
+  "7VIV_1",
+  "7VU5_1",
+  "7VZ2_1",
+  "7W8Z_1",
+  "7WJ0_1",
+  "7WJT_1",
+  "7WWR_1",
+  "7X1K_1",
+  "7XI5_1",
+  "7XL7_1",
+  "7XNJ_1",
+  "7XV9_1",
+  "7Y62_1",
+  "7YHR_1",
+  "7YRW_1",
+  "7YWQ_1",
+  "7ZJY_1",
+  "8A3G_1",
+  "8A9X_1",
+  "8ADA_1",
+  "8AHK_1",
+  "8AMP_1",
+  "8ARD_1",
+  "8AU0_1",
+  "8AXO_1",
+  "8AXR_1",
+  "8B2G_1",
+  "8B7T_1",
+  "8BCS_1",
+  "8BVC_1",
+  "8BWB_1",
+  "8CHW_1",
+  "8CMP_1",
+  "8D03_1",
+  "8D04_1",
+  "8D07_1",
+  "8D09_1",
+  "8DFZ_1",
+  "8ERY_1",
+  "8ERZ_1",
+  "8ES0_1",
+  "8ES1_1",
+  "8ES2_1",
+  "8ES3_1",
+  "8EZ6_1",
+  "8EZT_1",
+  "8F2F_1",
+  "8F36_1",
+  "8G0X_1",
+  "8G0Y_1",
+  "8GJ9_1",
+  "8GSA_1",
+  "8GXT_1",
+  "8H0G_1",
+  "8H0U_1",
+  "8HEL_1",
+  "8HHI_1",
+  "8HJC_1",
+  "8HJJ_1",
+  "8HWU_1",
+  "8I3X_1",
+  "8J9R_1",
+  "8JVN_1",
+  "8JVO_1",
+  "8JVP_1",
+  "8JVZ_1",
+  "8K4W_1",
+  "8K4Y_1",
+  "8ORY_1",
+  "8OS0_1",
+  "8OYD_1",
+  "8P66_1",
+  "8P7G_1",
+  "8PU2_1",
+  "8PW2_1",
+  "8QNJ_1",
+  "8QNT_1",
+  "8QTQ_1",
+  "8R9T_1",
+  "8RHM_1",
+  "8RP9_1",
+  "8SED_1",
+  "8SEM_1",
+  "8SHM_1",
+  "8SKD_1",
+  "8SKX_1",
+  "8UNG_1",
+  "8UOS_1",
+  "8UPB_1",
+  "8UTK_1",
+  "8VJ1_1",
+  "8VSW_1",
+  "8VVA_1",
+  "8WOJ_1",
+  "8WW0_1",
+  "8WXS_1",
+  "8X0R_1",
+  "8YBC_1",
+  "8YZG_1",
+  "8ZG9_1",
+  "8ZMO_1",
+  "8ZMV_1",
+  "8ZMW_1",
+  "9AXB_1",
+  "9AYN_1",
+  "9BA1_1",
+  "9BF4_1",
+  "9BKS_1",
+  "9BLJ_1",
+  "9C7Z_1",
+  "9C90_1",
+  "9DE2_1",
+  "9DTE_1",
+  "9ECM_1",
+  "9EQO_1",
+  "9F1F_1",
+  "9F2C_1",
+  "9FJW_1",
+  "9GF3_1",
+  "9GF4_1",
+  "9HRS_1",
+  "9J1R_1",
+  "9J23_1",
+  "9J26_1",
+  "9JGG_1",
+  "9JM2_1",
+  "9JM4_1",
+  "9JM5_1",
+  "9JVC_1",
+  "9L2W_1",
+  "9LGS_1",
+  "9LNS_1",
+  "9LNT_1",
+  "9LVU_1",
+  "9LX1_1",
+  "9LX2_1",
+  "9LYS_1",
+  "9MRF_1",
+  "9N2G_1",
+  "9NVH_1",
+  "9OVI_1",
+  "9P2Q_1",
+  "9PTQ_1",
+  "9QT0_1",
+  "9R53_1",
+  "9RV3_1",
+  "9SGJ_1",
+  "9SGV_1",
+  "9TLL_1",
+  "9TLN_1",
+  "9TLR_1",
+  "9TZ4_1",
+  "9U9N_1",
+  "9UPS_1",
+  "9V4L_1",
+  "9VLI_1",
+  "9VT3_1",
+  "9VYB_1",
+  "9W1V_1",
+  "9W4X_1",
+  "9XEA_1",
+  "9XFN_1",
+  "9XOE_1",
+  "9XUZ_1",
+  "9ZN4_1"
+ ]
+}

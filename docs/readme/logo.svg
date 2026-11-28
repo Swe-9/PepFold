@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">PepFold logo: a peptide backbone that folds back on itself</title>
+  <defs>
+    <linearGradient id="pf-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#0d9488"/><stop offset="1" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#pf-tile)"/>
+  <path d="M12 44 L20 30 L28 44 L36 30 C40 23 50 22 51.5 30 C53 38 44 42 40 37"
+        fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12" cy="44" r="5" fill="#fbbf24" stroke="#fff" stroke-width="2.2"/>
+  <circle cx="28" cy="44" r="3.1" fill="#fff"/>
+  <circle cx="40" cy="37" r="5" fill="#fb7185" stroke="#fff" stroke-width="2.2"/>
+</svg>
