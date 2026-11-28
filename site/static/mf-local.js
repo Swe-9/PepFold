@@ -15,7 +15,7 @@
   const STATIC_BASE = new URL("./", SCRIPT_URL).href;
   const SITE_BASE = new URL("../", STATIC_BASE).href;
   const MODEL_BASE = LOCAL ? new URL("models/", SITE_BASE).href
-    : "https://huggingface.co/S128hj/minifold-models/resolve/main/";
+    : "https://huggingface.co/Swe-HF/pepfold-models/resolve/main/";
   const SMALL_RANGE = [30, 80];  // range the network was trained on (shown in the UI); it runs on any length
   const MODEL_KEY = "small650", ESM_VARIANT = "esm2_650m";   // the single model used for every sequence
   const CACHE = "pepfold-models-v2";  // v2: ESM exports work at any length

@@ -9,6 +9,11 @@
 **An AlphaFold 2–style structure predictor, implemented from scratch in PyTorch,<br>
 exported to ONNX and executed client-side with WebGPU and WebAssembly.**
 
+**[▶ Live demo: swe-hf-pepfold.static.hf.space](https://swe-hf-pepfold.static.hf.space)** &nbsp;·&nbsp;
+[Hugging Face Space](https://huggingface.co/spaces/Swe-HF/pepfold) &nbsp;·&nbsp;
+[Model weights](https://huggingface.co/Swe-HF/pepfold-models) &nbsp;·&nbsp;
+[Accuracy report](reports/small-protein-report.md)
+
 <br>
 
 [![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)](https://www.python.org)
@@ -18,6 +23,7 @@ exported to ONNX and executed client-side with WebGPU and WebAssembly.**
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-f7df1e?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Tests](https://img.shields.io/badge/tests-14_passing-2ea44f?logo=pytest&logoColor=white)](tests/test_model.py)
+[![Hugging Face Space](https://img.shields.io/badge/Live_on-Hugging_Face-ffd21e?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/Swe-HF/pepfold)
 
 Designed and built by **Sweta Singh** &nbsp;·&nbsp; [![LinkedIn](https://img.shields.io/badge/LinkedIn-Sweta_Singh-0a66c2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/sweta-singh-2956b1168/)
 
@@ -31,10 +37,27 @@ Designed and built by **Sweta Singh** &nbsp;·&nbsp; [![LinkedIn](https://img.sh
 
 ## Contents
 
-[Overview](#overview) · [Features](#features) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Architecture](#architecture) ·
+[Live demo](#live-demo) · [Overview](#overview) · [Features](#features) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Architecture](#architecture) ·
 [The model](#the-model) · [Training](#training) · [In-browser inference](#in-browser-inference) · [Analysis suite](#analysis-suite) ·
 [Accuracy](#accuracy) · [Testing](#testing) · [Project structure](#project-structure) · [Getting started](#getting-started) ·
 [Limitations](#limitations) · [Credits](#credits) · [Author](#author)
+
+<br>
+
+## Live demo
+
+**[swe-hf-pepfold.static.hf.space](https://swe-hf-pepfold.static.hf.space)** is a free, always-on
+[Hugging Face static Space](https://huggingface.co/spaces/Swe-HF/pepfold). There is no server behind it: the page is plain
+HTML and JavaScript, and the networks run on your own computer.
+
+1. **First visit:** the setup page downloads the models once (about 694 MB, cached by the browser) from the
+   [Swe-HF/pepfold-models](https://huggingface.co/Swe-HF/pepfold-models) repository, while ubiquitin folds in 3D.
+   *Skip for now* lets you browse the demo workspace and shared links without downloading anything.
+2. **Predict:** paste a sequence or pick one of the 14 examples. A 76-residue protein takes about 8 seconds.
+3. **Explore:** open the result for the 3D model, PAE map, comparison with AlphaFold DB, validation and uncertainty, then
+   download the PDB or ZIP or share a link.
+
+Use a recent desktop Chrome or Edge (WebGPU) with about 2 GB of free memory. Jobs and workspaces stay in your browser.
 
 <br>
 
@@ -103,6 +126,7 @@ app needs no inference server, GPU or account. For each job, PepFold:
 | **Testing** | [pytest](https://pytest.org) 9.2 (14 unit tests), [Playwright](https://playwright.dev) 1.65 with headless Chrome |
 | **Reporting** | Matplotlib 3.11, ReportLab 5.1 |
 | **Training infrastructure** | Apple M2 (8 GB), Kaggle GPU launcher, PyTorch DDP trainer for multi-GPU VMs |
+| **Hosting** | [Hugging Face static Space](https://huggingface.co/spaces/Swe-HF/pepfold) for the site, [Hugging Face model repository](https://huggingface.co/Swe-HF/pepfold-models) for the ONNX files |
 
 About 6.5k lines of Python and 4.7k lines of JavaScript, HTML and CSS, not counting vendored libraries.
 Server and training versions are pinned in [requirements.txt](requirements.txt).
@@ -123,6 +147,7 @@ flowchart LR
   end
 
   subgraph Ext["Public services"]
+    HF["Hugging Face<br/>static Space + model repo"]
     UP["UniProt UniParc"]
     AF["AlphaFold DB"]
     ESM["ESMFold API"]
@@ -140,10 +165,11 @@ flowchart LR
   API --> CORE
   API --> IDB
   ORT --> CS
+  HF -. "site files and ONNX models (first visit)" .-> UI
   API --> UP --> AF
   API --> ESM
   API --> DP
-  SITE -. static files .-> UI
+  SITE -. uploaded to .-> HF
 ```
 
 - **Two front ends from one code base.** [`web/static`](web/static) is the front end of the optional FastAPI server.
@@ -202,8 +228,9 @@ multi-GPU PyTorch DDP trainer for larger runs.
 | **Reference lookup** | Runs in parallel with folding, so the network and the AlphaFold DB / ESMFold request overlap |
 | **Storage** | Jobs, workspaces and results are written to IndexedDB and never leave the browser |
 
-**Measured on this project's machine:** ubiquitin (76 residues), 5 models × 3 recycles, finished in **11.7 s** end to end in
-Chrome on an Apple M2 with the models cached. The top model matched the AlphaFold DB structure at **TM-score 0.944**.
+**Measured on the live site** (Chrome on an Apple M2, fresh browser profile): the one-time model download finished in
+**64 s**, and ubiquitin (76 residues, 5 models × 3 recycles) then completed in **8.5 s**. The top model matched the
+AlphaFold DB structure at **TM-score 0.944** (Cα RMSD 0.87 Å, pTM 0.85), the same result as the local build.
 
 The export script ([`scripts/export_onnx.py`](scripts/export_onnx.py)) checks every exported graph against PyTorch,
 reporting the end-to-end Cα RMSD and pLDDT difference before the files are used.
@@ -292,6 +319,10 @@ third_party/         ProteinMPNN (MIT): model code and the one weight file used
 
 ## Getting started
 
+**Just use it:** open the [live demo](https://swe-hf-pepfold.static.hf.space). Nothing needs to be installed.
+
+**Run it from source:**
+
 > **Requirements:** macOS or Linux, Python 3.11, and Chrome or Edge for WebGPU.
 
 **1. Install**
@@ -317,8 +348,14 @@ curl -L -o site/static/vendor/ort/ort-wasm-simd-threaded.jsep.wasm \
 .venv/bin/python scripts/serve_site.py 8040  # serves site/ with cross-origin isolation headers
 ```
 
-Open **http://127.0.0.1:8040**. On `localhost` the browser loads the models from `site/models/`; on any other host it uses
-the model repository set in `MODEL_BASE` in [`site/static/mf-local.js`](site/static/mf-local.js).
+Open **http://127.0.0.1:8040**. On `localhost` the browser loads the models from `site/models/`; on any other host it
+downloads them from the model repository set in `MODEL_BASE` in [`site/static/mf-local.js`](site/static/mf-local.js),
+which is [Swe-HF/pepfold-models](https://huggingface.co/Swe-HF/pepfold-models).
+
+**Publish your own copy:** upload `site/models/{meta.json, esm2_650m.int8.onnx, minifold_small650.onnx, minifold_small650_mc.onnx}`
+to a Hugging Face model repository (card: [`deploy/huggingface/models-README.md`](deploy/huggingface/models-README.md)), point
+`MODEL_BASE` at it, then upload everything in `site/` except `models/` to a static Space. [`site/README.md`](site/README.md) is
+the Space card and sets the cross-origin isolation headers.
 
 **Optional: the full Python server** ([`web/server.py`](web/server.py)) with accounts, public and private jobs, MSA search and full-atom PDBs:
 

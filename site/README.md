@@ -1,21 +1,27 @@
 ---
 title: PepFold
-emoji: 🔬
-colorFrom: blue
-colorTo: indigo
+emoji: 🧪
+colorFrom: green
+colorTo: blue
 sdk: static
 pinned: false
-short_description: AlphaFold-style protein folding in your browser
+license: mit
+short_description: AlphaFold 2-style protein folding in your browser
 custom_headers:
   cross-origin-embedder-policy: credentialless
   cross-origin-opener-policy: same-origin
   cross-origin-resource-policy: cross-origin
 ---
 
-# PepFold (runs in your browser)
+# PepFold
 
-A from-scratch AlphaFold-2-style predictor. Everything runs on the visitor's own computer with ONNX Runtime Web:
-ESM-2 650M (int8) + the small-protein model for 30-80 aa, ESM-2 150M + the general model otherwise.
-Model files (about 670 MB for 30-80 aa) are downloaded once from
-[S128hj/minifold-models](https://huggingface.co/S128hj/minifold-models) and cached by the browser.
-Jobs and accounts are stored in the visitor's browser only. Educational/research code, not AlphaFold.
+An AlphaFold 2–style protein structure predictor built from scratch in PyTorch (Evoformer + Invariant Point Attention,
+ESM-2 650M features), exported to ONNX and run **entirely in your browser** with ONNX Runtime Web (WebGPU or WebAssembly).
+
+- The model files (about 664 MB) are downloaded once from
+  [Swe-HF/pepfold-models](https://huggingface.co/Swe-HF/pepfold-models) and cached by your browser.
+- Each job is checked against AlphaFold DB (exact sequence) or ESMFold, then compared, validated and scored.
+- Workspaces and jobs stay in your browser; nothing is uploaded to a server.
+
+Code and documentation: [github.com/Swe-9/PepFold](https://github.com/Swe-9/PepFold).
+Built by **Sweta Singh** ([LinkedIn](https://www.linkedin.com/in/sweta-singh-2956b1168/)). Educational and research use only.
